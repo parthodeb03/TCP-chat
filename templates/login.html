@@ -32,6 +32,8 @@
             Welcome back! Sign in to continue.
         </p>
 
+
+        <!-- Flask flash messages -->
         {% with messages = get_flashed_messages(with_categories=true) %}
 
             {% if messages %}
@@ -51,6 +53,8 @@
 
         {% endwith %}
 
+
+        <!-- Login error -->
         {% if error %}
 
             <div
@@ -68,11 +72,16 @@
             action="{{ url_for('login') }}"
             autocomplete="on"
         >
+
+            <!-- CSRF protection -->
             <input
                 type="hidden"
                 name="csrf_token"
                 value="{{ csrf_token() }}"
             >
+
+
+            <!-- Username -->
             <div class="input-group">
 
                 <input
@@ -88,6 +97,9 @@
                 >
 
             </div>
+
+
+            <!-- Password -->
             <div class="input-group">
 
                 <input
@@ -99,8 +111,19 @@
                     autocomplete="current-password"
                 >
 
+                <label class="show-password-label">
+                    <input
+                        type="checkbox"
+                        class="show-password-checkbox"
+                        data-target="password"
+                    >
+                    Show Password
+                </label>
+
             </div>
 
+
+            <!-- Submit -->
             <button
                 type="submit"
             >
@@ -109,6 +132,8 @@
 
         </form>
 
+
+        <!-- Forgot password -->
         <div class="link">
 
             <a
@@ -120,6 +145,7 @@
         </div>
 
 
+        <!-- Registration -->
         <div class="link">
 
             Don't have an account?
@@ -133,6 +159,8 @@
         </div>
 
     </main>
+
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
 
 </body>
 

@@ -1,387 +1,926 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="csrf-token" content="{{ csrf_token() }}" />
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="csrf-token"
+        content="{{ csrf_token() }}"
+    >
+
     <title>ChatSphere Pro</title>
+
     <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/chat.css') }}"
-    />
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/chat.css') }}"
+    >
+
+    <!-- Socket.IO -->
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
-  </head>
+</head>
 
-  <body>
-    <div class="app">
-      <div class="conn-status hidden" id="connStatus"></div>
+<body>
 
-      <div class="sidebar">
+<div class="app">
+
+    <!-- ==============================
+         CONNECTION STATUS
+    =============================== -->
+    <div
+        class="conn-status hidden"
+        id="connStatus"
+    ></div>
+
+
+    <!-- ==============================
+         SIDEBAR
+    =============================== -->
+    <div class="sidebar">
+
         <div class="sidebar-header">
-          <div class="brand">
-            <div class="brand-icon">💬</div>
 
-            <div>
-              <h2>ChatSphere</h2>
+            <div class="brand">
 
-              <div class="me">{{ username }}</div>
+                <div class="brand-icon">
+                    💬
+                </div>
+
+                <div>
+                    <h2>ChatSphere</h2>
+
+                    <div class="me">
+                        {{ username }}
+                    </div>
+                </div>
+
             </div>
-          </div>
 
-          <a class="logout" href="{{ url_for('logout') }}" title="Logout">
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
 
-              <polyline points="16 17 21 12 16 7"></polyline>
+            <div class="header-btns">
 
-              <line x1="21" y1="12" x2="9" y2="12"></line>
-            </svg>
-          </a>
+                <button
+                    class="logout account-btn"
+                    id="accountSettingsBtn"
+                    type="button"
+                    title="Account Settings"
+                >
+                    <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path>
+                    </svg>
+                </button>
+
+                <a
+                    class="logout"
+                    href="{{ url_for('logout') }}"
+                    title="Logout"
+                >
+                    <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+
+                        <polyline points="16 17 21 12 16 7"></polyline>
+
+                        <line
+                            x1="21"
+                            y1="12"
+                            x2="9"
+                            y2="12"
+                        ></line>
+                    </svg>
+                </a>
+
+            </div>
+
         </div>
 
+
+        <!-- ==============================
+             TABS
+        =============================== -->
         <div class="tabs">
-          <button
-            class="tab-btn active"
-            data-tab="chats"
-            id="tabChats"
-            type="button"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
+
+            <button
+                class="tab-btn active"
+                data-tab="chats"
+                id="tabChats"
+                type="button"
             >
-              <path
-                d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
-              ></path>
-            </svg>
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                >
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
 
-            Chats
-          </button>
+                Chats
+            </button>
 
-          <button
-            class="tab-btn"
-            data-tab="groups"
-            id="tabGroups"
-            type="button"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
+
+            <button
+                class="tab-btn"
+                data-tab="groups"
+                id="tabGroups"
+                type="button"
             >
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                >
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
 
-              <circle cx="9" cy="7" r="4"></circle>
+                    <circle
+                        cx="9"
+                        cy="7"
+                        r="4"
+                    ></circle>
 
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
 
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-            </svg>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
 
-            Groups
-          </button>
+                Groups
+            </button>
+
         </div>
 
-        <div class="tab-content active" id="chats-tab">
-          <div class="search-box">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <circle cx="11" cy="11" r="8"></circle>
 
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
+        <!-- ==============================
+             CHAT LIST
+        =============================== -->
+        <div
+            class="tab-content active"
+            id="chats-tab"
+        >
+
+            <div class="search-box">
+
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                >
+                    <circle
+                        cx="11"
+                        cy="11"
+                        r="8"
+                    ></circle>
+
+                    <line
+                        x1="21"
+                        y1="21"
+                        x2="16.65"
+                        y2="16.65"
+                    ></line>
+                </svg>
+
+
+                <input
+                    type="text"
+                    id="userSearch"
+                    placeholder="Search users..."
+                    autocomplete="off"
+                >
+
+            </div>
+
+
+            <div
+                class="user-list"
+                id="userList"
+            >
+
+                {% for u in users %}
+
+                <div
+                    class="user-item"
+                    data-id="{{ u.id }}"
+                    data-user-id="{{ u.id }}"
+                    data-name="{{ u.username }}"
+                    data-username="{{ u.username }}"
+                    data-type="user"
+                >
+
+                    <div class="avatar">
+
+                        {{ u.username[0]|upper }}
+
+                        <span
+                            class="dot{{ ' online' if u.online else '' }}"
+                            id="dot-{{ u.username }}"
+                        ></span>
+
+                    </div>
+
+
+                    <div class="user-info">
+
+                        <div class="uname">
+                            {{ u.username }}
+                        </div>
+
+                        <div
+                            class="ustatus"
+                            id="status-{{ u.username }}"
+                        >
+                            {{ 'online' if u.online else 'offline' }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- ==============================
+             GROUPS
+        =============================== -->
+        <div
+            class="tab-content"
+            id="groups-tab"
+        >
+
+            <button
+                class="create-group-btn"
+                id="createGroupBtn"
+                type="button"
+            >
+
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                >
+                    <line
+                        x1="12"
+                        y1="5"
+                        x2="12"
+                        y2="19"
+                    ></line>
+
+                    <line
+                        x1="5"
+                        y1="12"
+                        x2="19"
+                        y2="12"
+                    ></line>
+                </svg>
+
+                New Group
+
+            </button>
+
+
+            <div
+                class="group-list"
+                id="groupList"
+            >
+
+                {% for g in groups %}
+
+                <div
+                    class="group-item"
+                    data-id="{{ g.id }}"
+                    data-group-id="{{ g.id }}"
+                    data-name="{{ g.name }}"
+                    data-group-name="{{ g.name }}"
+                    data-type="group"
+                >
+
+                    <div class="avatar group-avatar">
+
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                        >
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+
+                            <circle
+                                cx="9"
+                                cy="7"
+                                r="4"
+                            ></circle>
+
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+
+                    </div>
+
+
+                    <div class="user-info">
+
+                        <div class="uname">
+                            {{ g.name }}
+                        </div>
+
+                        <div class="ustatus">
+                            {{ g.creator_name }}'s group
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+
+                {% if not groups %}
+
+                <div
+                    class="empty-sidebar"
+                    id="emptyGroupsMsg"
+                >
+                    No groups yet. Create one!
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==============================
+         CHAT AREA
+    =============================== -->
+    <div class="chat-area">
+
+        <div
+            class="chat-header"
+            id="chatHeader"
+        >
+
+            <div class="header-left">
+
+                <div
+                    class="avatar hidden"
+                    id="headerAvatar"
+                ></div>
+
+
+                <div class="header-info">
+
+                    <div id="headerName">
+                        Select a chat to start messaging
+                    </div>
+
+                    <div
+                        class="status"
+                        id="headerStatus"
+                    ></div>
+
+                    <div
+                        class="group-members hidden"
+                        id="groupMembers"
+                    ></div>
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="header-actions hidden"
+                id="headerActions"
+            >
+
+                <button
+                    class="icon-btn"
+                    id="groupInfoBtn"
+                    title="Group Info"
+                    type="button"
+                >
+
+                    <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <circle
+                            cx="12"
+                            cy="12"
+                            r="10"
+                        ></circle>
+
+                        <line
+                            x1="12"
+                            y1="16"
+                            x2="12"
+                            y2="12"
+                        ></line>
+
+                        <line
+                            x1="12"
+                            y1="8"
+                            x2="12.01"
+                            y2="8"
+                        ></line>
+                    </svg>
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==============================
+             MESSAGES
+        =============================== -->
+        <div
+            class="messages"
+            id="messages"
+        >
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    👋
+                </div>
+
+                <h3>
+                    Welcome to ChatSphere
+                </h3>
+
+                <p>
+                    Select a user or group from the sidebar to start chatting
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==============================
+             TYPING INDICATOR
+        =============================== -->
+        <div
+            class="typing-indicator"
+            id="typingIndicator"
+        ></div>
+
+
+        <!-- ==============================
+             MESSAGE INPUT
+        =============================== -->
+        <div
+            class="input-bar hidden"
+            id="inputBar"
+        >
 
             <input
-              type="text"
-              id="userSearch"
-              placeholder="Search users..."
-              autocomplete="off"
-            />
-          </div>
-
-          <div class="user-list" id="userList">
-            {% for u in users %}
-
-            <div
-              class="user-item"
-              data-id="{{ u.id }}"
-              data-user-id="{{ u.id }}"
-              data-name="{{ u.username }}"
-              data-username="{{ u.username }}"
-              data-type="user"
+                type="text"
+                id="messageInput"
+                placeholder="Type a message..."
+                maxlength="2000"
+                autocomplete="off"
+                disabled
             >
-              <div class="avatar">
-                {{ u.username[0]|upper }}
 
-                <span
-                  class="dot{{ ' online' if u.online else '' }}"
-                  id="dot-{{ u.username }}"
-                ></span>
-              </div>
 
-              <div class="user-info">
-                <div class="uname">{{ u.username }}</div>
-
-                <div class="ustatus" id="status-{{ u.username }}">
-                  {{ 'online' if u.online else 'offline' }}
-                </div>
-              </div>
-            </div>
-
-            {% endfor %}
-          </div>
-        </div>
-
-        <div class="tab-content" id="groups-tab">
-          <button class="create-group-btn" id="createGroupBtn" type="button">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-
-            New Group
-          </button>
-
-          <div class="group-list" id="groupList">
-            {% for g in groups %}
-
-            <div
-              class="group-item"
-              data-id="{{ g.id }}"
-              data-group-id="{{ g.id }}"
-              data-name="{{ g.name }}"
-              data-group-name="{{ g.name }}"
-              data-type="group"
-            >
-              <div class="avatar group-avatar">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-
-                  <circle cx="9" cy="7" r="4"></circle>
-
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
-              </div>
-
-              <div class="user-info">
-                <div class="uname">{{ g.name }}</div>
-
-                <div class="ustatus">{{ g.creator_name }}'s group</div>
-              </div>
-            </div>
-
-            {% endfor %} {% if not groups %}
-
-            <div class="empty-sidebar" id="emptyGroupsMsg">
-              No groups yet. Create one!
-            </div>
-
-            {% endif %}
-          </div>
-        </div>
-      </div>
-
-      <div class="chat-area">
-        <div class="chat-header" id="chatHeader">
-          <div class="header-left">
-            <div class="avatar hidden" id="headerAvatar"></div>
-
-            <div class="header-info">
-              <div id="headerName">Select a chat to start messaging</div>
-
-              <div class="status" id="headerStatus"></div>
-
-              <div class="group-members hidden" id="groupMembers"></div>
-            </div>
-          </div>
-
-          <div class="header-actions hidden" id="headerActions">
             <button
-              class="icon-btn"
-              id="groupInfoBtn"
-              title="Group Info"
-              type="button"
+                type="button"
+                id="sendButton"
+                disabled
+                title="Send message"
             >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <circle cx="12" cy="12" r="10"></circle>
 
-                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                >
 
-                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-              </svg>
+                    <line
+                        x1="22"
+                        y1="2"
+                        x2="11"
+                        y2="13"
+                    ></line>
+
+                    <polygon
+                        points="22 2 15 22 11 13 2 9 22 2"
+                    ></polygon>
+
+                </svg>
+
             </button>
-          </div>
+
         </div>
 
-        <div class="messages" id="messages">
-          <div class="empty-state">
-            <div class="empty-icon">👋</div>
+    </div>
 
-            <h3>Welcome to ChatSphere</h3>
+</div>
 
-            <p>Select a user or group from the sidebar to start chatting</p>
-          </div>
-        </div>
 
-        <div class="typing-indicator" id="typingIndicator"></div>
+<!-- ==============================
+     CREATE GROUP MODAL
+=============================== -->
+<div
+    class="modal-overlay hidden"
+    id="createGroupModal"
+>
 
-        <div class="input-bar hidden" id="inputBar">
-          <input
-            type="text"
-            id="messageInput"
-            placeholder="Type a message..."
-            maxlength="2000"
-            autocomplete="off"
-            disabled
-          />
+    <div class="modal">
 
-          <button type="button" id="sendButton" disabled title="Send message">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
+        <div class="modal-header">
+
+            <h3>
+                Create New Group
+            </h3>
+
+            <button
+                class="close-btn"
+                id="closeCreateModal"
+                type="button"
             >
-              <line x1="22" y1="2" x2="11" y2="13"></line>
+                &times;
+            </button>
 
-              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-            </svg>
-          </button>
         </div>
-      </div>
-    </div>
 
-    <div class="modal-overlay hidden" id="createGroupModal">
-      <div class="modal">
-        <div class="modal-header">
-          <h3>Create New Group</h3>
-
-          <button class="close-btn" id="closeCreateModal" type="button">
-            &times;
-          </button>
-        </div>
 
         <div class="modal-body">
-          <input
-            type="text"
-            id="groupNameInput"
-            placeholder="Group name..."
-            class="modal-input"
-            maxlength="100"
-            autocomplete="off"
-          />
 
-          <div class="member-select">
-            <p class="select-label">Select Members:</p>
+            <input
+                type="text"
+                id="groupNameInput"
+                placeholder="Group name..."
+                class="modal-input"
+                maxlength="100"
+                autocomplete="off"
+            >
 
-            <div class="member-list" id="memberSelectList">
-              {% for u in users %}
 
-              <label class="member-checkbox">
-                <input
-                  type="checkbox"
-                  value="{{ u.id }}"
-                  data-name="{{ u.username }}"
-                />
+            <div class="member-select">
 
-                <span class="check-avatar"> {{ u.username[0]|upper }} </span>
+                <p class="select-label">
+                    Select Members:
+                </p>
 
-                <span class="check-name"> {{ u.username }} </span>
-              </label>
 
-              {% endfor %}
+                <div
+                    class="member-list"
+                    id="memberSelectList"
+                >
+
+                    {% for u in users %}
+
+                    <label class="member-checkbox">
+
+                        <input
+                            type="checkbox"
+                            value="{{ u.id }}"
+                            data-name="{{ u.username }}"
+                        >
+
+                        <span class="check-avatar">
+                            {{ u.username[0]|upper }}
+                        </span>
+
+                        <span class="check-name">
+                            {{ u.username }}
+                        </span>
+
+                    </label>
+
+                    {% endfor %}
+
+                </div>
+
             </div>
-          </div>
+
         </div>
+
 
         <div class="modal-footer">
-          <button class="btn-secondary" id="cancelCreateBtn" type="button">
-            Cancel
-          </button>
 
-          <button class="btn-primary" id="confirmCreateBtn" type="button">
-            Create Group
-          </button>
+            <button
+                class="btn-secondary"
+                id="cancelCreateBtn"
+                type="button"
+            >
+                Cancel
+            </button>
+
+            <button
+                class="btn-primary"
+                id="confirmCreateBtn"
+                type="button"
+            >
+                Create Group
+            </button>
+
         </div>
-      </div>
+
     </div>
 
-    <div class="modal-overlay hidden" id="groupInfoModal">
-      <div class="modal">
-        <div class="modal-header">
-          <h3 id="groupInfoTitle">Group Info</h3>
+</div>
 
-          <button class="close-btn" id="closeInfoModal" type="button">
-            &times;
-          </button>
+
+<!-- ==============================
+     GROUP INFO MODAL
+=============================== -->
+<div
+    class="modal-overlay hidden"
+    id="groupInfoModal"
+>
+
+    <div class="modal">
+
+        <div class="modal-header">
+
+            <h3 id="groupInfoTitle">
+                Group Info
+            </h3>
+
+            <button
+                class="close-btn"
+                id="closeInfoModal"
+                type="button"
+            >
+                &times;
+            </button>
+
         </div>
+
 
         <div class="modal-body">
-          <div class="info-members" id="infoMembersList"></div>
+
+            <div
+                class="info-members"
+                id="infoMembersList"
+            ></div>
+
+
+            <div
+                class="add-member-row hidden"
+                id="addMemberRow"
+            >
+
+                <select
+                    id="addMemberSelect"
+                    class="modal-input"
+                    aria-label="Select a user to add to the group"
+                ></select>
+
+                <button
+                    class="btn-primary"
+                    id="addMemberBtn"
+                    type="button"
+                >
+                    Add
+                </button>
+
+            </div>
+
         </div>
+
 
         <div class="modal-footer">
-          <button class="btn-secondary" id="closeInfoBtn" type="button">
-            Close
-          </button>
+
+            <button
+                class="btn-danger hidden"
+                id="deleteGroupBtn"
+                type="button"
+            >
+                Delete Group
+            </button>
+
+            <button
+                class="btn-secondary"
+                id="closeInfoBtn"
+                type="button"
+            >
+                Close
+            </button>
+
         </div>
-      </div>
+
     </div>
 
-    <script id="app-data" type="application/json">
-      {
-          "myUsername": {{ username | tojson }},
-          "myId": {{ user_id | tojson }},
-          "allUsers": {{ users | tojson }}
-      }
-    </script>
+</div>
 
-    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
-  </body>
+
+<!-- ==============================
+     ACCOUNT SETTINGS MODAL
+=============================== -->
+<div
+    class="modal-overlay hidden"
+    id="accountModal"
+>
+
+    <div class="modal">
+
+        <div class="modal-header">
+
+            <h3>
+                Account Settings
+            </h3>
+
+            <button
+                class="close-btn"
+                id="closeAccountModal"
+                type="button"
+            >
+                &times;
+            </button>
+
+        </div>
+
+
+        <div class="modal-body">
+
+            <div
+                class="error hidden"
+                id="accountError"
+            ></div>
+
+            <div
+                class="success hidden"
+                id="accountSuccess"
+            ></div>
+
+            <label class="select-label" for="accountName">Full Name</label>
+            <input
+                type="text"
+                id="accountName"
+                class="modal-input"
+                maxlength="100"
+                autocomplete="name"
+            >
+
+            <label class="select-label" for="accountEmail">Email</label>
+            <input
+                type="email"
+                id="accountEmail"
+                class="modal-input"
+                maxlength="150"
+                autocomplete="email"
+            >
+
+            <label class="select-label" for="accountUsername">Username</label>
+            <input
+                type="text"
+                id="accountUsername"
+                class="modal-input"
+                maxlength="50"
+                autocomplete="username"
+            >
+
+            <label class="select-label" for="accountNewPassword">New Password (leave blank to keep current)</label>
+            <div class="input-group">
+                <input
+                    type="password"
+                    id="accountNewPassword"
+                    class="modal-input"
+                    minlength="8"
+                    autocomplete="new-password"
+                >
+                <label class="show-password-label">
+                    <input
+                        type="checkbox"
+                        class="show-password-checkbox"
+                        data-target="accountNewPassword"
+                    >
+                    Show Password
+                </label>
+            </div>
+
+            <label class="select-label" for="accountConfirmPassword">Confirm New Password</label>
+            <div class="input-group">
+                <input
+                    type="password"
+                    id="accountConfirmPassword"
+                    class="modal-input"
+                    minlength="8"
+                    autocomplete="new-password"
+                >
+                <label class="show-password-label">
+                    <input
+                        type="checkbox"
+                        class="show-password-checkbox"
+                        data-target="accountConfirmPassword"
+                    >
+                    Show Password
+                </label>
+            </div>
+
+            <label class="select-label" for="accountCurrentPassword">Current Password (required to save)</label>
+            <div class="input-group">
+                <input
+                    type="password"
+                    id="accountCurrentPassword"
+                    class="modal-input"
+                    autocomplete="current-password"
+                >
+                <label class="show-password-label">
+                    <input
+                        type="checkbox"
+                        class="show-password-checkbox"
+                        data-target="accountCurrentPassword"
+                    >
+                    Show Password
+                </label>
+            </div>
+
+        </div>
+
+
+        <div class="modal-footer">
+
+            <button
+                class="btn-secondary"
+                id="cancelAccountBtn"
+                type="button"
+            >
+                Cancel
+            </button>
+
+            <button
+                class="btn-primary"
+                id="saveAccountBtn"
+                type="button"
+            >
+                Save Changes
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ==============================
+     APPLICATION DATA
+=============================== -->
+<script
+    id="app-data"
+    type="application/json"
+>
+{
+    "myUsername": {{ username | tojson }},
+    "myId": {{ user_id | tojson }},
+    "allUsers": {{ users | tojson }}
+}
+</script>
+
+
+<!-- ==============================
+     CHAT JAVASCRIPT
+=============================== -->
+<script
+    src="{{ url_for('static', filename='js/chat.js') }}"
+></script>
+
+</body>
 </html>

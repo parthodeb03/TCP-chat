@@ -17,6 +17,10 @@ body {
     height: 100vh;
 }
 
+/* =========================
+   CONNECTION STATUS
+========================= */
+
 .conn-status {
     position: fixed;
     top: 12px;
@@ -43,6 +47,10 @@ body {
 .conn-status.hidden {
     display: none;
 }
+
+/* =========================
+   SIDEBAR
+========================= */
 
 .sidebar {
     width: 300px;
@@ -91,6 +99,12 @@ body {
     margin-top: 2px;
 }
 
+.header-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
 .logout {
     color: #f87171;
     text-decoration: none;
@@ -104,6 +118,22 @@ body {
 .logout:hover {
     background: #3f1d1d;
 }
+
+.account-btn {
+    color: #9ca3af;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.account-btn:hover {
+    background: #1f2330;
+    color: #e5e7eb;
+}
+
+/* =========================
+   TABS
+========================= */
 
 .tabs {
     display: flex;
@@ -140,6 +170,10 @@ body {
     border-bottom-color: #60a5fa;
 }
 
+/* =========================
+   TAB CONTENT
+========================= */
+
 .tab-content {
     display: none;
     flex: 1;
@@ -150,6 +184,10 @@ body {
 .tab-content.active {
     display: flex;
 }
+
+/* =========================
+   SEARCH
+========================= */
 
 .search-box {
     padding: 10px 14px;
@@ -176,6 +214,10 @@ body {
 .search-box input::placeholder {
     color: #6b7280;
 }
+
+/* =========================
+   USERS / GROUPS
+========================= */
 
 .user-list,
 .group-list {
@@ -265,6 +307,10 @@ body {
     font-size: 13px;
 }
 
+/* =========================
+   CREATE GROUP
+========================= */
+
 .create-group-btn {
     margin: 10px;
     padding: 10px;
@@ -284,6 +330,10 @@ body {
 .create-group-btn:hover {
     background: #2f2150;
 }
+
+/* =========================
+   CHAT AREA
+========================= */
 
 .chat-area {
     flex: 1;
@@ -350,6 +400,10 @@ body {
     color: #e5e7eb;
 }
 
+/* =========================
+   MESSAGES
+========================= */
+
 .messages {
     flex: 1;
     overflow-y: auto;
@@ -379,6 +433,14 @@ body {
 .empty-state p {
     font-size: 14px;
 }
+
+/* A single chat message. JS creates:
+   <div class="message-wrapper sent|received">
+     <div class="message-sender">...</div>   (group chats only, others' messages)
+     <div class="message-bubble">text</div>
+     <div class="message-meta"><span>time</span><span class="read-status">...</span></div>
+   </div>
+*/
 
 .message-wrapper {
     max-width: 65%;
@@ -437,6 +499,10 @@ body {
     color: #60a5fa;
 }
 
+/* =========================
+   TYPING
+========================= */
+
 .typing-indicator {
     font-size: 12px;
     color: #60a5fa;
@@ -444,6 +510,10 @@ body {
     min-height: 18px;
     font-style: italic;
 }
+
+/* =========================
+   INPUT
+========================= */
 
 .input-bar {
     display: flex;
@@ -500,6 +570,10 @@ body {
     opacity: 0.4;
     cursor: not-allowed;
 }
+
+/* =========================
+   MODALS
+========================= */
 
 .modal-overlay {
     position: fixed;
@@ -660,6 +734,12 @@ body {
     background: #1d4ed8;
 }
 
+/* =========================
+   GROUP INFO
+   JS creates .info-member rows with a plain .avatar
+   and a .member-role span for the owner tag.
+========================= */
+
 .info-member {
     display: flex;
     align-items: center;
@@ -681,9 +761,111 @@ body {
     color: #60a5fa;
 }
 
+.remove-member-btn {
+    margin-left: auto;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 6px;
+    background: #3a1414;
+    color: #fca5a5;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.remove-member-btn:hover {
+    background: #4c1a1a;
+}
+
+/* member-role pushes remove button via margin-left:auto too,
+   so when both exist keep role from stretching */
+.info-member .member-role + .remove-member-btn {
+    margin-left: 8px;
+}
+
+.add-member-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #2a2e3d;
+}
+
+.add-member-row select.modal-input {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.btn-danger {
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #7f1d1d;
+    color: #fecaca;
+    margin-right: auto;
+}
+
+.btn-danger:hover {
+    background: #991b1b;
+}
+
+/* Account modal labels + show password */
+.modal-body .select-label {
+    margin-top: 12px;
+}
+
+.modal-body .select-label:first-child {
+    margin-top: 0;
+}
+
+.show-password-label {
+    display: block;
+    margin-top: 6px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: #9ca3af;
+    cursor: pointer;
+}
+
+.show-password-checkbox {
+    margin-right: 6px;
+}
+
+.modal-body .error,
+.modal-body .success {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.4;
+    margin-bottom: 14px;
+}
+
+.modal-body .error {
+    color: #fecaca;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.modal-body .success {
+    color: #bbf7d0;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+/* =========================
+   HIDDEN
+========================= */
+
 .hidden {
     display: none !important;
 }
+
+/* =========================
+   ERROR
+========================= */
 
 .chat-error {
     align-self: center;
@@ -693,6 +875,10 @@ body {
     border-radius: 8px;
     font-size: 12px;
 }
+
+/* =========================
+   SCROLLBAR
+========================= */
 
 ::-webkit-scrollbar {
     width: 6px;
@@ -706,6 +892,10 @@ body {
     background: #333747;
     border-radius: 3px;
 }
+
+/* =========================
+   RESPONSIVE
+========================= */
 
 @media (max-width: 768px) {
 

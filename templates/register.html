@@ -32,6 +32,8 @@
             Create your account and start chatting.
         </p>
 
+
+        <!-- Flask flash messages -->
         {% with messages = get_flashed_messages(with_categories=true) %}
 
             {% if messages %}
@@ -51,6 +53,8 @@
 
         {% endwith %}
 
+
+        <!-- Registration error -->
         {% if error %}
 
             <div
@@ -62,6 +66,8 @@
 
         {% endif %}
 
+
+        <!-- Registration success -->
         {% if success %}
 
             <div
@@ -80,11 +86,15 @@
             autocomplete="on"
         >
 
+            <!-- CSRF protection -->
             <input
                 type="hidden"
                 name="csrf_token"
                 value="{{ csrf_token() }}"
             >
+
+
+            <!-- Full name -->
             <div class="input-group">
 
                 <input
@@ -98,6 +108,9 @@
                 >
 
             </div>
+
+
+            <!-- Email -->
             <div class="input-group">
 
                 <input
@@ -111,6 +124,9 @@
                 >
 
             </div>
+
+
+            <!-- Username -->
             <div class="input-group">
 
                 <input
@@ -127,6 +143,8 @@
 
             </div>
 
+
+            <!-- Password -->
             <div class="input-group">
 
                 <input
@@ -139,8 +157,19 @@
                     autocomplete="new-password"
                 >
 
+                <label class="show-password-label">
+                    <input
+                        type="checkbox"
+                        class="show-password-checkbox"
+                        data-target="password"
+                    >
+                    Show Password
+                </label>
+
             </div>
 
+
+            <!-- Confirm password -->
             <div class="input-group">
 
                 <input
@@ -153,8 +182,19 @@
                     autocomplete="new-password"
                 >
 
+                <label class="show-password-label">
+                    <input
+                        type="checkbox"
+                        class="show-password-checkbox"
+                        data-target="confirm_password"
+                    >
+                    Show Password
+                </label>
+
             </div>
 
+
+            <!-- Submit -->
             <button
                 type="submit"
             >
@@ -164,6 +204,7 @@
         </form>
 
 
+        <!-- Login -->
         <div class="link">
 
             Already have an account?
@@ -177,6 +218,8 @@
         </div>
 
     </main>
+
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
 
 </body>
 

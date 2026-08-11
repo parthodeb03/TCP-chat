@@ -18,16 +18,24 @@ body {
     padding: 24px;
 
     background:
-        radial-gradient(circle at top left,
+        radial-gradient(
+            circle at top left,
             rgba(0, 198, 255, 0.15),
-            transparent 35%),
-        radial-gradient(circle at bottom right,
+            transparent 35%
+        ),
+        radial-gradient(
+            circle at bottom right,
             rgba(99, 102, 241, 0.15),
-            transparent 35%),
+            transparent 35%
+        ),
         #080d18;
 
     color: #e2e8f0;
 }
+
+/* =========================
+   CARD
+========================= */
 
 .card {
     width: 100%;
@@ -36,9 +44,11 @@ body {
     padding: 34px;
 
     background:
-        linear-gradient(180deg,
+        linear-gradient(
+            180deg,
             rgba(30, 41, 59, 0.96),
-            rgba(15, 23, 42, 0.98));
+            rgba(15, 23, 42, 0.98)
+        );
 
     border: 1px solid rgba(255, 255, 255, 0.08);
 
@@ -49,6 +59,10 @@ body {
         0 0 40px rgba(0, 114, 255, 0.06);
 
 }
+
+/* =========================
+   TITLE
+========================= */
 
 .card h1 {
     text-align: center;
@@ -74,6 +88,10 @@ body {
 
     margin-bottom: 24px;
 }
+
+/* =========================
+   ALERTS
+========================= */
 
 .error,
 .success {
@@ -106,6 +124,9 @@ body {
     border: 1px solid rgba(34, 197, 94, 0.25);
 }
 
+/* =========================
+   FORM
+========================= */
 
 form {
     width: 100%;
@@ -159,6 +180,27 @@ form {
         0 0 0 3px rgba(56, 189, 248, 0.10);
 }
 
+/* =========================
+   SHOW PASSWORD
+========================= */
+
+.show-password-label {
+    display: block;
+    margin-top: 6px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: #94a3b8;
+    cursor: pointer;
+}
+
+.show-password-checkbox {
+    margin-right: 6px;
+}
+
+/* =========================
+   BUTTON
+========================= */
+
 .card form button {
     width: 100%;
 
@@ -171,9 +213,11 @@ form {
     border-radius: 11px;
 
     background:
-        linear-gradient(135deg,
+        linear-gradient(
+            135deg,
             #00c6ff,
-            #0072ff);
+            #0072ff
+        );
 
     color: #ffffff;
 
@@ -206,6 +250,10 @@ form {
     outline-offset: 3px;
 }
 
+/* =========================
+   LINKS
+========================= */
+
 .link {
     text-align: center;
 
@@ -234,6 +282,10 @@ form {
     text-decoration: underline;
 }
 
+/* =========================
+   AUTOFILL
+========================= */
+
 .input-group input:-webkit-autofill,
 .input-group input:-webkit-autofill:hover,
 .input-group input:-webkit-autofill:focus {
@@ -243,6 +295,9 @@ form {
         background-color 9999s ease-in-out 0s;
 }
 
+/* =========================
+   MOBILE
+========================= */
 
 @media (max-width: 480px) {
     body {
