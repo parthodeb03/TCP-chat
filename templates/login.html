@@ -33,7 +33,7 @@
         </p>
 
 
-        <!-- Flask flash messages -->
+        
         {% with messages = get_flashed_messages(with_categories=true) %}
 
             {% if messages %}
@@ -54,7 +54,7 @@
         {% endwith %}
 
 
-        <!-- Login error -->
+        
         {% if error %}
 
             <div
@@ -73,7 +73,7 @@
             autocomplete="on"
         >
 
-            <!-- CSRF protection -->
+            
             <input
                 type="hidden"
                 name="csrf_token"
@@ -81,7 +81,7 @@
             >
 
 
-            <!-- Username -->
+            
             <div class="input-group">
 
                 <input
@@ -99,7 +99,7 @@
             </div>
 
 
-            <!-- Password -->
+            
             <div class="input-group">
 
                 <input
@@ -123,7 +123,7 @@
             </div>
 
 
-            <!-- Submit -->
+            
             <button
                 type="submit"
             >
@@ -133,7 +133,7 @@
         </form>
 
 
-        <!-- Forgot password -->
+        
         <div class="link">
 
             <a
@@ -145,7 +145,7 @@
         </div>
 
 
-        <!-- Registration -->
+        
         <div class="link">
 
             Don't have an account?

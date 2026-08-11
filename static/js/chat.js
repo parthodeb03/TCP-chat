@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
-    // ============================================================
-    // BASIC CONFIG
-    // ============================================================
+    
+    
+    
 
     const csrfToken = document
         .querySelector('meta[name="csrf-token"]')
@@ -10,9 +10,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const currentUsername =
         document.querySelector(".me")?.textContent.trim() || "";
 
-    // Reliable current-user info, from the app-data JSON block
-    // (the sidebar user list does NOT include the current user,
-    // so we can't rely on finding ourselves in .user-item elements)
+    
+    
+    
     let appData = {};
     try {
         appData = JSON.parse(
@@ -23,9 +23,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const currentUserId = Number(appData.myId);
 
-    // ============================================================
-    // DOM ELEMENTS
-    // ============================================================
+    
+    
+    
 
     const userList = document.getElementById("userList");
     const groupList = document.getElementById("groupList");
@@ -51,14 +51,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const connStatus =
         document.getElementById("connStatus");
 
-    // Tabs
+    
     const tabChats = document.getElementById("tabChats");
     const tabGroups = document.getElementById("tabGroups");
 
     const chatsTab = document.getElementById("chats-tab");
     const groupsTab = document.getElementById("groups-tab");
 
-    // Create group
+    
     const createGroupBtn =
         document.getElementById("createGroupBtn");
 
@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const memberSelectList =
         document.getElementById("memberSelectList");
 
-    // Group info
+    
     const closeInfoModal =
         document.getElementById("closeInfoModal");
 
@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const deleteGroupBtn =
         document.getElementById("deleteGroupBtn");
 
-    // Account settings
+    
     const accountSettingsBtn =
         document.getElementById("accountSettingsBtn");
 
@@ -144,38 +144,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
-    // ============================================================
-    // CURRENT CHAT STATE
-    // ============================================================
+    
+    
+    
 
     let currentChat = null;
 
-    /*
-        currentChat:
-
-        Direct:
-        {
-            type: "user",
-            id: number,
-            username: string
-        }
-
-        Group:
-        {
-            type: "group",
-            id: number,
-            name: string
-        }
-    */
+    
 
     let typingTimeout = null;
     let outgoingTypingTimeout = null;
     let loadingMessages = false;
 
 
-    // ============================================================
-    // SOCKET.IO CONNECTION
-    // ============================================================
+    
+    
+    
 
     const socket = io({
         transports: ["polling", "websocket"],
@@ -188,7 +172,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         showConnectionStatus("Connected", false);
 
-        // Re-open current chat after reconnect
+        
         if (currentChat) {
             if (currentChat.type === "user") {
                 socket.emit("open_chat", {
@@ -225,9 +209,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
-    // ============================================================
-    // CONNECTION STATUS
-    // ============================================================
+    
+    
+    
 
     function showConnectionStatus(text, show) {
         if (!connStatus) return;
@@ -242,9 +226,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // TABS
-    // ============================================================
+    
+    
+    
 
     if (tabChats) {
         tabChats.addEventListener("click", () => {
@@ -270,9 +254,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // USER SEARCH
-    // ============================================================
+    
+    
+    
 
     if (userSearch) {
         userSearch.addEventListener("input", () => {
@@ -298,9 +282,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // DIRECT USER CLICK
-    // ============================================================
+    
+    
+    
 
     if (userList) {
 
@@ -328,9 +312,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // GROUP CLICK
-    // ============================================================
+    
+    
+    
 
     if (groupList) {
 
@@ -358,9 +342,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // OPEN DIRECT CHAT
-    // ============================================================
+    
+    
+    
 
     async function openDirectChat(userId, username) {
 
@@ -370,7 +354,7 @@ document.addEventListener("DOMContentLoaded", () => {
             username
         );
 
-        // Leave previous group
+        
         if (
             currentChat &&
             currentChat.type === "group"
@@ -380,7 +364,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
 
-        // Tell backend who we're chatting with
+        
         socket.emit("open_chat", {
             with: username
         });
@@ -391,7 +375,7 @@ document.addEventListener("DOMContentLoaded", () => {
             username: username
         };
 
-        // Header
+        
         headerName.textContent = username;
 
         headerStatus.textContent =
@@ -405,10 +389,10 @@ document.addEventListener("DOMContentLoaded", () => {
         groupMembers.classList.add("hidden");
         headerActions.classList.add("hidden");
 
-        // Enable input
+        
         enableMessageInput();
 
-        // Highlight selected user
+        
         document.querySelectorAll(".user-item")
             .forEach(item => item.classList.remove("active"));
 
@@ -421,17 +405,17 @@ document.addEventListener("DOMContentLoaded", () => {
             selected.classList.add("active");
         }
 
-        // Load messages
+        
         await loadDirectMessages(userId);
 
-        // Focus input
+        
         messageInput.focus();
     }
 
 
-    // ============================================================
-    // OPEN GROUP CHAT
-    // ============================================================
+    
+    
+    
 
     async function openGroupChat(groupId, groupName) {
 
@@ -441,7 +425,7 @@ document.addEventListener("DOMContentLoaded", () => {
             groupName
         );
 
-        // Leave previous group
+        
         if (
             currentChat &&
             currentChat.type === "group"
@@ -473,7 +457,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         enableMessageInput();
 
-        // Highlight selected group
+        
         document.querySelectorAll(".group-item")
             .forEach(item =>
                 item.classList.remove("active")
@@ -496,9 +480,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // ENABLE INPUT
-    // ============================================================
+    
+    
+    
 
     function enableMessageInput() {
 
@@ -522,9 +506,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // DISABLE INPUT
-    // ============================================================
+    
+    
+    
 
     function disableMessageInput() {
 
@@ -537,9 +521,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // SEND MESSAGE BUTTON
-    // ============================================================
+    
+    
+    
 
     if (sendButton) {
 
@@ -552,9 +536,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // ENTER TO SEND
-    // ============================================================
+    
+    
+    
 
     if (messageInput) {
 
@@ -570,9 +554,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // SEND CURRENT MESSAGE
-    // ============================================================
+    
+    
+    
 
     function sendCurrentMessage() {
 
@@ -599,7 +583,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        // Disable temporarily to prevent duplicate clicks
+        
         sendButton.disabled = true;
 
         if (currentChat.type === "user") {
@@ -645,9 +629,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // RECEIVE DIRECT MESSAGE
-    // ============================================================
+    
+    
+    
 
     socket.on("receive_message", message => {
 
@@ -678,9 +662,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
-    // ============================================================
-    // RECEIVE GROUP MESSAGE
-    // ============================================================
+    
+    
+    
 
     socket.on(
         "receive_group_message",
@@ -711,9 +695,9 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
 
-    // ============================================================
-    // LOAD DIRECT MESSAGES
-    // ============================================================
+    
+    
+    
 
     async function loadDirectMessages(userId) {
 
@@ -788,9 +772,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // LOAD GROUP MESSAGES
-    // ============================================================
+    
+    
+    
 
     async function loadGroupMessages(groupId) {
 
@@ -865,9 +849,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // ADD DIRECT MESSAGE TO UI
-    // ============================================================
+    
+    
+    
 
     function addDirectMessage(message, scroll = true) {
 
@@ -932,9 +916,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // ADD GROUP MESSAGE
-    // ============================================================
+    
+    
+    
 
     function addGroupMessage(message, scroll = true) {
 
@@ -995,18 +979,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // GET CURRENT USER ID
-    // ============================================================
+    
+    
+    
 
     function getCurrentUserId() {
         return currentUserId;
     }
 
 
-    // ============================================================
-    // LOAD USER STATUS
-    // ============================================================
+    
+    
+    
 
     function getUserStatus(username) {
 
@@ -1023,9 +1007,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // PRESENCE
-    // ============================================================
+    
+    
+    
 
     socket.on("presence", data => {
 
@@ -1096,9 +1080,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // TYPING - DIRECT
-    // ============================================================
+    
+    
+    
 
     if (messageInput) {
 
@@ -1114,9 +1098,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     return;
                 }
 
-                // Throttle: only send a typing event once every 2 seconds,
-                // not on every keystroke. Each event triggers a DB check
-                // server-side, and spamming it can exhaust the connection pool.
+                
+                
+                
                 if (outgoingTypingTimeout) return;
 
                 if (
@@ -1254,9 +1238,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // GROUP MEMBERS
-    // ============================================================
+    
+    
+    
 
     async function loadGroupMembers(groupId) {
 
@@ -1302,9 +1286,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // GROUP INFO
-    // ============================================================
+    
+    
+    
 
     if (groupInfoBtn) {
 
@@ -1416,7 +1400,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     row.appendChild(role);
                 }
 
-                // Owner can remove anyone else from the group
+                
                 if (
                     isOwner &&
                     Number(member.id) !== currentUserId
@@ -1448,8 +1432,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
             });
 
-            // Add-member row: owner only, and only if there's
-            // someone left who isn't already in the group
+            
+            
             if (addMemberRow && addMemberSelect) {
 
                 const memberIds = new Set(
@@ -1690,9 +1674,9 @@ document.addEventListener("DOMContentLoaded", () => {
                         )
                     );
 
-                    // The group_deleted socket event (emitted by the
-                    // server) handles removing it from the sidebar
-                    // and clearing the chat area.
+                    
+                    
+                    
 
                 } catch (error) {
 
@@ -1711,9 +1695,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
-    // ============================================================
-    // CREATE GROUP
-    // ============================================================
+    
+    
+    
 
     if (createGroupBtn) {
 
@@ -1894,9 +1878,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // ============================================================
-    // ADD NEW GROUP TO SIDEBAR
-    // ============================================================
+    
+    
+    
 
     function addGroupToSidebar(
         groupId,

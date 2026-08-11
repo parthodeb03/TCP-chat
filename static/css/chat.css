@@ -17,9 +17,7 @@ body {
     height: 100vh;
 }
 
-/* =========================
-   CONNECTION STATUS
-========================= */
+
 
 .conn-status {
     position: fixed;
@@ -48,9 +46,7 @@ body {
     display: none;
 }
 
-/* =========================
-   SIDEBAR
-========================= */
+
 
 .sidebar {
     width: 300px;
@@ -131,9 +127,7 @@ body {
     color: #e5e7eb;
 }
 
-/* =========================
-   TABS
-========================= */
+
 
 .tabs {
     display: flex;
@@ -170,9 +164,7 @@ body {
     border-bottom-color: #60a5fa;
 }
 
-/* =========================
-   TAB CONTENT
-========================= */
+
 
 .tab-content {
     display: none;
@@ -185,9 +177,7 @@ body {
     display: flex;
 }
 
-/* =========================
-   SEARCH
-========================= */
+
 
 .search-box {
     padding: 10px 14px;
@@ -215,9 +205,7 @@ body {
     color: #6b7280;
 }
 
-/* =========================
-   USERS / GROUPS
-========================= */
+
 
 .user-list,
 .group-list {
@@ -307,9 +295,7 @@ body {
     font-size: 13px;
 }
 
-/* =========================
-   CREATE GROUP
-========================= */
+
 
 .create-group-btn {
     margin: 10px;
@@ -331,9 +317,7 @@ body {
     background: #2f2150;
 }
 
-/* =========================
-   CHAT AREA
-========================= */
+
 
 .chat-area {
     flex: 1;
@@ -400,9 +384,7 @@ body {
     color: #e5e7eb;
 }
 
-/* =========================
-   MESSAGES
-========================= */
+
 
 .messages {
     flex: 1;
@@ -434,13 +416,7 @@ body {
     font-size: 14px;
 }
 
-/* A single chat message. JS creates:
-   <div class="message-wrapper sent|received">
-     <div class="message-sender">...</div>   (group chats only, others' messages)
-     <div class="message-bubble">text</div>
-     <div class="message-meta"><span>time</span><span class="read-status">...</span></div>
-   </div>
-*/
+
 
 .message-wrapper {
     max-width: 65%;
@@ -499,9 +475,7 @@ body {
     color: #60a5fa;
 }
 
-/* =========================
-   TYPING
-========================= */
+
 
 .typing-indicator {
     font-size: 12px;
@@ -511,9 +485,7 @@ body {
     font-style: italic;
 }
 
-/* =========================
-   INPUT
-========================= */
+
 
 .input-bar {
     display: flex;
@@ -571,9 +543,7 @@ body {
     cursor: not-allowed;
 }
 
-/* =========================
-   MODALS
-========================= */
+
 
 .modal-overlay {
     position: fixed;
@@ -734,11 +704,7 @@ body {
     background: #1d4ed8;
 }
 
-/* =========================
-   GROUP INFO
-   JS creates .info-member rows with a plain .avatar
-   and a .member-role span for the owner tag.
-========================= */
+
 
 .info-member {
     display: flex;
@@ -777,8 +743,7 @@ body {
     background: #4c1a1a;
 }
 
-/* member-role pushes remove button via margin-left:auto too,
-   so when both exist keep role from stretching */
+
 .info-member .member-role + .remove-member-btn {
     margin-left: 8px;
 }
@@ -812,7 +777,7 @@ body {
     background: #991b1b;
 }
 
-/* Account modal labels + show password */
+
 .modal-body .select-label {
     margin-top: 12px;
 }
@@ -855,17 +820,13 @@ body {
     border: 1px solid rgba(34, 197, 94, 0.3);
 }
 
-/* =========================
-   HIDDEN
-========================= */
+
 
 .hidden {
     display: none !important;
 }
 
-/* =========================
-   ERROR
-========================= */
+
 
 .chat-error {
     align-self: center;
@@ -876,9 +837,7 @@ body {
     font-size: 12px;
 }
 
-/* =========================
-   SCROLLBAR
-========================= */
+
 
 ::-webkit-scrollbar {
     width: 6px;
@@ -893,9 +852,7 @@ body {
     border-radius: 3px;
 }
 
-/* =========================
-   RESPONSIVE
-========================= */
+
 
 @media (max-width: 768px) {
 

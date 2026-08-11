@@ -1,13 +1,13 @@
 CREATE DATABASE IF NOT EXISTS chat_system;
 USE chat_system;
 
--- ============================================================
--- REDESIGNED SCHEMA: ChatSphere Pro v2.0
--- ============================================================
--- Changes: connection pooling ready, utf8mb4, soft deletes,
--- read receipts, message editing, group roles, user profiles,
--- login auditing, proper indexes, foreign keys with CASCADE.
--- ============================================================
+
+
+
+
+
+
+
 
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS users (
     INDEX idx_users_last_active (last_active_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Direct messages: soft delete, edit support, message types
+
 CREATE TABLE IF NOT EXISTS messages (
     id INT AUTO_INCREMENT PRIMARY KEY,
     sender_id INT NOT NULL,
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS messages (
     INDEX idx_messages_receiver (receiver_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Read receipts for direct messages (per-message per-user)
+
 CREATE TABLE IF NOT EXISTS message_reads (
     id INT AUTO_INCREMENT PRIMARY KEY,
     message_id INT NOT NULL,
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS message_reads (
     INDEX idx_message_reads_user (user_id, read_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Chat groups: enhanced with description, avatar, soft delete
+
 CREATE TABLE IF NOT EXISTS chat_groups (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS chat_groups (
     INDEX idx_groups_active (is_deleted, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Group members: with roles (owner/admin/member)
+
 CREATE TABLE IF NOT EXISTS group_members (
     id INT AUTO_INCREMENT PRIMARY KEY,
     group_id INT NOT NULL,
@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS group_members (
     INDEX idx_group_members_user (user_id, joined_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Group messages: soft delete, edit support
+
 CREATE TABLE IF NOT EXISTS group_messages (
     id INT AUTO_INCREMENT PRIMARY KEY,
     group_id INT NOT NULL,
@@ -114,7 +114,7 @@ CREATE TABLE IF NOT EXISTS group_messages (
     INDEX idx_group_messages_group (group_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Group read tracking: per user, tracks last read message per group
+
 CREATE TABLE IF NOT EXISTS group_message_reads (
     id INT AUTO_INCREMENT PRIMARY KEY,
     group_id INT NOT NULL,
@@ -129,7 +129,7 @@ CREATE TABLE IF NOT EXISTS group_message_reads (
     INDEX idx_group_reads_user (user_id, read_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Message reactions: for both direct and group messages
+
 CREATE TABLE IF NOT EXISTS message_reactions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     message_id INT DEFAULT NULL,
@@ -145,7 +145,7 @@ CREATE TABLE IF NOT EXISTS message_reactions (
     CHECK (message_id IS NOT NULL OR group_message_id IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Login history for security auditing
+
 CREATE TABLE IF NOT EXISTS login_history (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,

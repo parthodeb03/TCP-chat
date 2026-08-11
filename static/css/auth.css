@@ -33,9 +33,7 @@ body {
     color: #e2e8f0;
 }
 
-/* =========================
-   CARD
-========================= */
+
 
 .card {
     width: 100%;
@@ -60,9 +58,7 @@ body {
 
 }
 
-/* =========================
-   TITLE
-========================= */
+
 
 .card h1 {
     text-align: center;
@@ -89,9 +85,7 @@ body {
     margin-bottom: 24px;
 }
 
-/* =========================
-   ALERTS
-========================= */
+
 
 .error,
 .success {
@@ -124,9 +118,7 @@ body {
     border: 1px solid rgba(34, 197, 94, 0.25);
 }
 
-/* =========================
-   FORM
-========================= */
+
 
 form {
     width: 100%;
@@ -180,9 +172,7 @@ form {
         0 0 0 3px rgba(56, 189, 248, 0.10);
 }
 
-/* =========================
-   SHOW PASSWORD
-========================= */
+
 
 .show-password-label {
     display: block;
@@ -197,9 +187,7 @@ form {
     margin-right: 6px;
 }
 
-/* =========================
-   BUTTON
-========================= */
+
 
 .card form button {
     width: 100%;
@@ -250,9 +238,7 @@ form {
     outline-offset: 3px;
 }
 
-/* =========================
-   LINKS
-========================= */
+
 
 .link {
     text-align: center;
@@ -282,9 +268,7 @@ form {
     text-decoration: underline;
 }
 
-/* =========================
-   AUTOFILL
-========================= */
+
 
 .input-group input:-webkit-autofill,
 .input-group input:-webkit-autofill:hover,
@@ -295,9 +279,7 @@ form {
         background-color 9999s ease-in-out 0s;
 }
 
-/* =========================
-   MOBILE
-========================= */
+
 
 @media (max-width: 480px) {
     body {

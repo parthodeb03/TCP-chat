@@ -16,7 +16,7 @@
         href="{{ url_for('static', filename='css/chat.css') }}"
     >
 
-    <!-- Socket.IO -->
+    
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 </head>
 
@@ -24,18 +24,14 @@
 
 <div class="app">
 
-    <!-- ==============================
-         CONNECTION STATUS
-    =============================== -->
+    
     <div
         class="conn-status hidden"
         id="connStatus"
     ></div>
 
 
-    <!-- ==============================
-         SIDEBAR
-    =============================== -->
+    
     <div class="sidebar">
 
         <div class="sidebar-header">
@@ -109,9 +105,7 @@
         </div>
 
 
-        <!-- ==============================
-             TABS
-        =============================== -->
+        
         <div class="tabs">
 
             <button
@@ -168,9 +162,7 @@
         </div>
 
 
-        <!-- ==============================
-             CHAT LIST
-        =============================== -->
+        
         <div
             class="tab-content active"
             id="chats-tab"
@@ -263,9 +255,7 @@
         </div>
 
 
-        <!-- ==============================
-             GROUPS
-        =============================== -->
+        
         <div
             class="tab-content"
             id="groups-tab"
@@ -382,9 +372,7 @@
     </div>
 
 
-    <!-- ==============================
-         CHAT AREA
-    =============================== -->
+    
     <div class="chat-area">
 
         <div
@@ -469,9 +457,7 @@
         </div>
 
 
-        <!-- ==============================
-             MESSAGES
-        =============================== -->
+        
         <div
             class="messages"
             id="messages"
@@ -496,18 +482,14 @@
         </div>
 
 
-        <!-- ==============================
-             TYPING INDICATOR
-        =============================== -->
+        
         <div
             class="typing-indicator"
             id="typingIndicator"
         ></div>
 
 
-        <!-- ==============================
-             MESSAGE INPUT
-        =============================== -->
+        
         <div
             class="input-bar hidden"
             id="inputBar"
@@ -561,9 +543,7 @@
 </div>
 
 
-<!-- ==============================
-     CREATE GROUP MODAL
-=============================== -->
+
 <div
     class="modal-overlay hidden"
     id="createGroupModal"
@@ -666,9 +646,7 @@
 </div>
 
 
-<!-- ==============================
-     GROUP INFO MODAL
-=============================== -->
+
 <div
     class="modal-overlay hidden"
     id="groupInfoModal"
@@ -750,9 +728,7 @@
 </div>
 
 
-<!-- ==============================
-     ACCOUNT SETTINGS MODAL
-=============================== -->
+
 <div
     class="modal-overlay hidden"
     id="accountModal"
@@ -900,9 +876,7 @@
 </div>
 
 
-<!-- ==============================
-     APPLICATION DATA
-=============================== -->
+
 <script
     id="app-data"
     type="application/json"
@@ -915,9 +889,7 @@
 </script>
 
 
-<!-- ==============================
-     CHAT JAVASCRIPT
-=============================== -->
+
 <script
     src="{{ url_for('static', filename='js/chat.js') }}"
 ></script>

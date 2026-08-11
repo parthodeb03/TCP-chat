@@ -33,7 +33,7 @@
         </p>
 
 
-        <!-- Flask flash messages -->
+        
         {% with messages = get_flashed_messages(with_categories=true) %}
 
             {% if messages %}
@@ -54,7 +54,7 @@
         {% endwith %}
 
 
-        <!-- Registration error -->
+        
         {% if error %}
 
             <div
@@ -67,7 +67,7 @@
         {% endif %}
 
 
-        <!-- Registration success -->
+        
         {% if success %}
 
             <div
@@ -86,7 +86,7 @@
             autocomplete="on"
         >
 
-            <!-- CSRF protection -->
+            
             <input
                 type="hidden"
                 name="csrf_token"
@@ -94,7 +94,7 @@
             >
 
 
-            <!-- Full name -->
+            
             <div class="input-group">
 
                 <input
@@ -110,7 +110,7 @@
             </div>
 
 
-            <!-- Email -->
+            
             <div class="input-group">
 
                 <input
@@ -126,7 +126,7 @@
             </div>
 
 
-            <!-- Username -->
+            
             <div class="input-group">
 
                 <input
@@ -144,7 +144,7 @@
             </div>
 
 
-            <!-- Password -->
+            
             <div class="input-group">
 
                 <input
@@ -169,7 +169,7 @@
             </div>
 
 
-            <!-- Confirm password -->
+            
             <div class="input-group">
 
                 <input
@@ -194,7 +194,7 @@
             </div>
 
 
-            <!-- Submit -->
+            
             <button
                 type="submit"
             >
@@ -204,7 +204,7 @@
         </form>
 
 
-        <!-- Login -->
+        
         <div class="link">
 
             Already have an account?

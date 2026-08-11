@@ -19,40 +19,31 @@ if not secret_key:
     raise RuntimeError("SECRET_KEY environment variable is required")
 app.config['SECRET_KEY'] = secret_key
 app.config['SESSION_COOKIE_HTTPONLY'] = True
-app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
-app.config['SESSION_COOKIE_SECURE'] = os.getenv('SESSION_COOKIE_SECURE', 'false').lower() == 'true'
+app.config['SESSION_COOKIE_SAMESITE'] ='Lax'
+app.config['SESSION_COOKIE_SECURE'] = os.getenv('SESSION_COOKIE_SECURE','false').lower() =='true'
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(hours=24)
 
-# ALLOWED_ORIGINS=*  -> accept a socket connection from any origin (any IP/host).
-#   Use this for local/LAN development where your machine's IP address changes.
-# ALLOWED_ORIGINS=http://a.com,http://b.com -> only accept those exact origins.
-#   Use this in production, once you know the real domain(s) the app is served from.
-_allowed_origins_raw = os.getenv('ALLOWED_ORIGINS', '*').strip()
-if _allowed_origins_raw == '*':
-    _cors_allowed_origins = '*'
+_allowed_origins_raw = os.getenv('ALLOWED_ORIGINS','*').strip()
+if _allowed_origins_raw =='*':
+    _cors_allowed_origins ='*'
 else:
     _cors_allowed_origins = [o.strip() for o in _allowed_origins_raw.split(',') if o.strip()]
-
 socketio = SocketIO(
     app,
     cors_allowed_origins=_cors_allowed_origins,
     async_mode="threading",
     manage_session=False
 )
-
-# ============================================================
-# DATABASE CONNECTION POOLING
-# ============================================================
 DB_POOL = None
 try:
     DB_POOL = pooling.MySQLConnectionPool(
         pool_name="chatpool",
         pool_size=int(os.getenv('DB_POOL_SIZE', 5)),
         pool_reset_session=True,
-        host=os.getenv('DB_HOST', 'localhost'),
-        user=os.getenv('DB_USER', 'root'),
-        password=os.getenv('DB_PASSWORD', ''),
-        database=os.getenv('DB_NAME', 'chat_system'),
+        host=os.getenv('DB_HOST','localhost'),
+        user=os.getenv('DB_USER','root'),
+        password=os.getenv('DB_PASSWORD',''),
+        database=os.getenv('DB_NAME','chat_system'),
         charset='utf8mb4',
         collation='utf8mb4_unicode_ci'
     )
@@ -66,26 +57,17 @@ def get_db():
         app.logger.error(f"Database connection error: {e}")
         raise
 
-# ============================================================
-# THREAD-SAFE SHARED STATE
-# ============================================================
 state_lock = threading.Lock()
 login_attempts = {}
 online_users = {}
 active_chats = {}
 
-# ============================================================
-# CONSTANTS
-# ============================================================
 RATE_LIMIT_MAX = 5
 RATE_LIMIT_WINDOW = 300
 MAX_MESSAGE_LENGTH = 2000
 DEFAULT_PAGE_SIZE = 50
 MAX_PAGE_SIZE = 100
 
-# ============================================================
-# SECURITY: RATE LIMITING (thread-safe)
-# ============================================================
 def check_rate_limit(key):
     now = time.time()
     with state_lock:
@@ -105,11 +87,8 @@ def record_rate_limit(key, success=False):
         else:
             login_attempts[key].append(now)
 
-# ============================================================
-# SECURITY: CSRF
-# ============================================================
 def generate_csrf_token():
-    if 'csrf_token' not in session:
+    if'csrf_token' not in session:
         session['csrf_token'] = secrets.token_hex(32)
     return session['csrf_token']
 
@@ -128,13 +107,11 @@ def require_api_csrf(f):
         if not token:
             token = request.form.get('csrf_token') or request.headers.get('X-CSRF-Token')
         if not validate_csrf_token(token):
-            return jsonify({'error': 'Invalid or missing CSRF token'}), 403
+            return jsonify({'error':'Invalid or missing CSRF token'}), 403
         return f(*args, **kwargs)
     return decorated_function
 
-# ============================================================
-# SECURITY: INPUT VALIDATION
-# ============================================================
+
 def is_valid_email(email):
     return bool(re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', email))
 
@@ -143,26 +120,23 @@ def is_valid_username(username):
 
 def is_strong_password(password):
     if len(password) < 8:
-        return False, "Password must be at least 8 characters long"
+        return False,"Password must be at least 8 characters long"
     if not re.search(r'[A-Z]', password):
-        return False, "Password must contain at least one uppercase letter"
+        return False,"Password must contain at least one uppercase letter"
     if not re.search(r'[a-z]', password):
-        return False, "Password must contain at least one lowercase letter"
+        return False,"Password must contain at least one lowercase letter"
     if not re.search(r'[0-9]', password):
-        return False, "Password must contain at least one number"
-    return True, ""
+        return False,"Password must contain at least one number"
+    return True,""
 
 def sanitize_input(value, max_length=None):
     if not isinstance(value, str):
-        return ''
+        return''
     value = value.strip()
     if max_length and len(value) > max_length:
         value = value[:max_length]
     return value
 
-# ============================================================
-# PRESENCE & ACTIVITY
-# ============================================================
 def broadcast_active_status(user_a, user_b):
     if not user_a or not user_b:
         return
@@ -175,7 +149,7 @@ def broadcast_active_status(user_a, user_b):
             rooms.append((user_b, user_a, is_active))
     for room, other, active in rooms:
         try:
-            emit('chat_active', {'with': other, 'active': active}, room=room)
+            emit('chat_active', {'with': other,'active': active}, room=room)
         except Exception:
             pass
 
@@ -186,7 +160,7 @@ def update_user_status(username, status):
         db = get_db()
         cur = db.cursor()
         cur.execute(
-            "UPDATE users SET status=%s, last_active_at=NOW() WHERE username=%s",
+"UPDATE users SET status=%s, last_active_at=NOW() WHERE username=%s",
             (status, username)
         )
         db.commit()
@@ -219,27 +193,24 @@ def set_all_users_offline():
 with app.app_context():
     set_all_users_offline()
 
-# ============================================================
-# AUTH ROUTES
-# ============================================================
 @app.route('/', methods=['GET'])
 def index():
-    if 'username' in session:
+    if'username' in session:
         return redirect(url_for('chat'))
     return redirect(url_for('login'))
 
-@app.route('/register', methods=['GET', 'POST'])
+@app.route('/register', methods=['GET','POST'])
 def register():
-    if request.method == 'POST':
+    if request.method =='POST':
         csrf_token = request.form.get('csrf_token')
         if not validate_csrf_token(csrf_token):
             return render_template('register.html', error="Invalid request. Please try again.")
 
-        name = sanitize_input(request.form.get('name', ''), max_length=100)
-        email = sanitize_input(request.form.get('email', ''), max_length=150).lower()
-        username = sanitize_input(request.form.get('username', ''), max_length=50)
-        password = request.form.get('password', '')
-        confirm_password = request.form.get('confirm_password', '')
+        name = sanitize_input(request.form.get('name',''), max_length=100)
+        email = sanitize_input(request.form.get('email',''), max_length=150).lower()
+        username = sanitize_input(request.form.get('username',''), max_length=50)
+        password = request.form.get('password','')
+        confirm_password = request.form.get('confirm_password','')
 
         if not name or not email or not username or not password:
             return render_template('register.html', error="All fields are required")
@@ -264,19 +235,19 @@ def register():
             db = get_db()
             cur = db.cursor()
             cur.execute(
-                "INSERT INTO users (name, email, username, password_hash) VALUES (%s, %s, %s, %s)",
+"INSERT INTO users (name, email, username, password_hash) VALUES (%s, %s, %s, %s)",
                 (name, email, username, hashed_password)
             )
             db.commit()
-            flash("Account created successfully! Please sign in.", "success")
+            flash("Account created successfully! Please sign in.","success")
             return redirect(url_for('login'))
         except MySQLError as e:
             if db:
                 db.rollback()
             err_msg = str(e).lower()
-            if 'username' in err_msg:
+            if'username' in err_msg:
                 return render_template('register.html', error="Username already taken")
-            elif 'email' in err_msg:
+            elif'email' in err_msg:
                 return render_template('register.html', error="Email already registered")
             return render_template('register.html', error="Registration failed. Please try again.")
         finally:
@@ -286,19 +257,19 @@ def register():
                 db.close()
     return render_template('register.html')
 
-@app.route('/login', methods=['GET', 'POST'])
+@app.route('/login', methods=['GET','POST'])
 def login():
-    if request.method == 'POST':
+    if request.method =='POST':
         csrf_token = request.form.get('csrf_token')
         if not validate_csrf_token(csrf_token):
             return render_template('login.html', error="Invalid request. Please try again.")
 
-        client_ip = request.remote_addr or 'unknown'
+        client_ip = request.remote_addr or'unknown'
         if not check_rate_limit(client_ip):
             return render_template('login.html', error="Too many failed attempts. Please try again later.")
 
-        username = sanitize_input(request.form.get('username', ''), max_length=50)
-        password = request.form.get('password', '')
+        username = sanitize_input(request.form.get('username',''), max_length=50)
+        password = request.form.get('password','')
 
         if not username or not password:
             return render_template('login.html', error="Please enter both username and password")
@@ -324,50 +295,48 @@ def login():
                 return render_template('login.html', error="Account is disabled")
 
             record_rate_limit(client_ip, success=True)
-            # Session fixation protection: clear old session before setting new data
+
             session.clear()
             session['username'] = user['username']
             session['user_id'] = user['id']
             session.permanent = True
             session['csrf_token'] = secrets.token_hex(32)
 
-            # Log successful login
             try:
                 db = get_db()
                 cur = db.cursor()
                 ua = request.user_agent.string[:255] if request.user_agent else None
                 cur.execute(
-                    "INSERT INTO login_history (user_id, ip_address, user_agent, success) VALUES (%s, %s, %s, %s)",
+"INSERT INTO login_history (user_id, ip_address, user_agent, success) VALUES (%s, %s, %s, %s)",
                     (user['id'], client_ip, ua, True)
                 )
                 db.commit()
             except Exception:
                 pass
             finally:
-                if 'cur' in locals() and cur:
+                if'cur' in locals() and cur:
                     cur.close()
-                if 'db' in locals() and db:
+                if'db' in locals() and db:
                     db.close()
 
-            update_user_status(user['username'], 'online')
+            update_user_status(user['username'],'online')
             return redirect(url_for('chat'))
 
-        # Log failed login
         try:
             db = get_db()
             cur = db.cursor()
             ua = request.user_agent.string[:255] if request.user_agent else None
             cur.execute(
-                "INSERT INTO login_history (user_id, ip_address, user_agent, success) VALUES (%s, %s, %s, %s)",
+"INSERT INTO login_history (user_id, ip_address, user_agent, success) VALUES (%s, %s, %s, %s)",
                 (user['id'] if user else None, client_ip, ua, False)
             )
             db.commit()
         except Exception:
             pass
         finally:
-            if 'cur' in locals() and cur:
+            if'cur' in locals() and cur:
                 cur.close()
-            if 'db' in locals() and db:
+            if'db' in locals() and db:
                 db.close()
 
         record_rate_limit(client_ip)
@@ -383,17 +352,14 @@ def logout():
             prev_partner = active_chats.pop(username, None)
         if prev_partner:
             broadcast_active_status(username, prev_partner)
-        update_user_status(username, 'offline')
+        update_user_status(username,'offline')
     session.clear()
     return redirect(url_for('login'))
 
-# ============================================================
-# ACCOUNT SETTINGS
-# ============================================================
 @app.route('/api/account', methods=['GET'])
 def get_account():
-    if 'user_id' not in session:
-        return jsonify({'error': 'Unauthorized'}), 401
+    if'user_id' not in session:
+        return jsonify({'error':'Unauthorized'}), 401
 
     db = None
     cur = None
@@ -401,16 +367,16 @@ def get_account():
         db = get_db()
         cur = db.cursor(dictionary=True)
         cur.execute(
-            "SELECT name, email, username FROM users WHERE id=%s AND is_active=TRUE",
+"SELECT name, email, username FROM users WHERE id=%s AND is_active=TRUE",
             (session['user_id'],)
         )
         user = cur.fetchone()
         if not user:
-            return jsonify({'error': 'Not found'}), 404
+            return jsonify({'error':'Not found'}), 404
         return jsonify(user)
     except Exception as e:
         app.logger.error(f"Get account error: {e}")
-        return jsonify({'error': 'Failed to load account'}), 500
+        return jsonify({'error':'Failed to load account'}), 500
     finally:
         if cur:
             cur.close()
@@ -420,30 +386,30 @@ def get_account():
 @app.route('/api/account', methods=['PUT'])
 @require_api_csrf
 def update_account():
-    if 'user_id' not in session:
-        return jsonify({'error': 'Unauthorized'}), 401
+    if'user_id' not in session:
+        return jsonify({'error':'Unauthorized'}), 401
 
     data = request.get_json() or {}
-    current_password = data.get('current_password', '')
+    current_password = data.get('current_password','')
     if not current_password:
-        return jsonify({'error': 'Current password is required to save changes'}), 400
+        return jsonify({'error':'Current password is required to save changes'}), 400
 
-    name = sanitize_input(data.get('name', ''), max_length=100)
-    email = sanitize_input(data.get('email', ''), max_length=150).lower()
-    username = sanitize_input(data.get('username', ''), max_length=50)
-    new_password = data.get('new_password', '')
-    confirm_new_password = data.get('confirm_new_password', '')
+    name = sanitize_input(data.get('name',''), max_length=100)
+    email = sanitize_input(data.get('email',''), max_length=150).lower()
+    username = sanitize_input(data.get('username',''), max_length=50)
+    new_password = data.get('new_password','')
+    confirm_new_password = data.get('confirm_new_password','')
 
     if not name or not email or not username:
-        return jsonify({'error': 'Name, email, and username are required'}), 400
+        return jsonify({'error':'Name, email, and username are required'}), 400
     if not is_valid_email(email):
-        return jsonify({'error': 'Please enter a valid email address'}), 400
+        return jsonify({'error':'Please enter a valid email address'}), 400
     if not is_valid_username(username):
-        return jsonify({'error': 'Username must be 3-30 characters, letters, numbers, and underscores only'}), 400
+        return jsonify({'error':'Username must be 3-30 characters, letters, numbers, and underscores only'}), 400
 
     if new_password or confirm_new_password:
         if new_password != confirm_new_password:
-            return jsonify({'error': 'New passwords do not match'}), 400
+            return jsonify({'error':'New passwords do not match'}), 400
         valid, msg = is_strong_password(new_password)
         if not valid:
             return jsonify({'error': msg}), 400
@@ -454,61 +420,60 @@ def update_account():
         db = get_db()
         cur = db.cursor(dictionary=True)
         cur.execute(
-            "SELECT password_hash FROM users WHERE id=%s AND is_active=TRUE",
+"SELECT password_hash FROM users WHERE id=%s AND is_active=TRUE",
             (session['user_id'],)
         )
         user = cur.fetchone()
         if not user or not check_password_hash(user['password_hash'], current_password):
-            return jsonify({'error': 'Current password is incorrect'}), 403
+            return jsonify({'error':'Current password is incorrect'}), 403
 
         if new_password:
             new_hash = generate_password_hash(new_password, method='pbkdf2:sha256:260000')
             cur.execute(
-                "UPDATE users SET name=%s, email=%s, username=%s, password_hash=%s, updated_at=NOW() WHERE id=%s",
+"UPDATE users SET name=%s, email=%s, username=%s, password_hash=%s, updated_at=NOW() WHERE id=%s",
                 (name, email, username, new_hash, session['user_id'])
             )
         else:
             cur.execute(
-                "UPDATE users SET name=%s, email=%s, username=%s, updated_at=NOW() WHERE id=%s",
+"UPDATE users SET name=%s, email=%s, username=%s, updated_at=NOW() WHERE id=%s",
                 (name, email, username, session['user_id'])
             )
         db.commit()
 
-        # Keep the session in sync so socket rooms / presence tracking
-        # use the new username after the page reloads.
+
         session['username'] = username
 
-        return jsonify({'success': True, 'name': name, 'email': email, 'username': username})
+        return jsonify({'success': True,'name': name,'email': email,'username': username})
     except MySQLError as e:
         if db:
             db.rollback()
         err_msg = str(e).lower()
-        if 'username' in err_msg:
-            return jsonify({'error': 'Username already taken'}), 409
-        elif 'email' in err_msg:
-            return jsonify({'error': 'Email already registered'}), 409
-        return jsonify({'error': 'Update failed. Please try again.'}), 500
+        if'username' in err_msg:
+            return jsonify({'error':'Username already taken'}), 409
+        elif'email' in err_msg:
+            return jsonify({'error':'Email already registered'}), 409
+        return jsonify({'error':'Update failed. Please try again.'}), 500
     except Exception as e:
         app.logger.error(f"Update account error: {e}")
         if db:
             db.rollback()
-        return jsonify({'error': 'Update failed. Please try again.'}), 500
+        return jsonify({'error':'Update failed. Please try again.'}), 500
     finally:
         if cur:
             cur.close()
         if db:
             db.close()
 
-@app.route('/forgot-password', methods=['GET', 'POST'])
+@app.route('/forgot-password', methods=['GET','POST'])
 def forgot_password():
-    if request.method == 'POST':
+    if request.method =='POST':
         csrf_token = request.form.get('csrf_token')
         if not validate_csrf_token(csrf_token):
             return render_template('forgot_password.html', error="Invalid request. Please try again.")
 
-        username = sanitize_input(request.form.get('username', ''), max_length=50)
-        password = request.form.get('password', '')
-        confirm_password = request.form.get('confirm_password', '')
+        username = sanitize_input(request.form.get('username',''), max_length=50)
+        password = request.form.get('password','')
+        confirm_password = request.form.get('confirm_password','')
 
         if not username or not password:
             return render_template('forgot_password.html', error="Please fill in all fields")
@@ -527,7 +492,7 @@ def forgot_password():
             db = get_db()
             cur = db.cursor()
             cur.execute(
-                "UPDATE users SET password_hash=%s, updated_at=NOW() WHERE username=%s AND is_active=TRUE",
+"UPDATE users SET password_hash=%s, updated_at=NOW() WHERE username=%s AND is_active=TRUE",
                 (hashed_password, username)
             )
             db.commit()
@@ -546,16 +511,13 @@ def forgot_password():
         if not_found:
             return render_template('forgot_password.html', error="No account found with that username")
 
-        flash("Password reset successfully! Please sign in.", "success")
+        flash("Password reset successfully! Please sign in.","success")
         return redirect(url_for('login'))
     return render_template('forgot_password.html')
 
-# ============================================================
-# CHAT PAGE
-# ============================================================
 @app.route('/chat')
 def chat():
-    if 'username' not in session:
+    if'username' not in session:
         return redirect(url_for('login'))
 
     db = None
@@ -565,13 +527,13 @@ def chat():
         cur = db.cursor(dictionary=True)
 
         cur.execute(
-            "SELECT id, username, status FROM users WHERE username != %s AND is_active=TRUE ORDER BY status='online' DESC, username ASC",
+"SELECT id, username, status FROM users WHERE username != %s AND is_active=TRUE ORDER BY status='online' DESC, username ASC",
             (session['username'],)
         )
         users = cur.fetchall()
         for u in users:
             with state_lock:
-                u['online'] = u['username'] in online_users or u.get('status') == 'online'
+                u['online'] = u['username'] in online_users or u.get('status') =='online'
 
         cur.execute("""
             SELECT g.id, g.name, g.created_by, u.username as creator_name,
@@ -588,14 +550,16 @@ def chat():
             JOIN users u ON g.created_by = u.id
             WHERE gm.user_id = %s AND g.is_deleted = FALSE
             ORDER BY g.updated_at DESC
-        """, (session['user_id'], session['user_id']))
+        """
+
+           , (session['user_id'], session['user_id']))
         groups = cur.fetchall()
 
         return render_template('chat.html', username=session['username'],
                                 user_id=session['user_id'], users=users, groups=groups)
     except Exception as e:
         app.logger.error(f"Chat page error: {e}")
-        flash("Error loading chat. Please try again.", "error")
+        flash("Error loading chat. Please try again.","error")
         return redirect(url_for('logout'))
     finally:
         if cur:
@@ -603,13 +567,10 @@ def chat():
         if db:
             db.close()
 
-# ============================================================
-# API: DIRECT MESSAGES (with pagination & read receipts)
-# ============================================================
 @app.route('/api/messages/<int:receiver_id>')
 def get_messages(receiver_id):
-    if 'user_id' not in session:
-        return jsonify({'error': 'Unauthorized'}), 401
+    if'user_id' not in session:
+        return jsonify({'error':'Unauthorized'}), 401
 
     try:
         page = max(1, int(request.args.get('page', 1)))
@@ -629,7 +590,7 @@ def get_messages(receiver_id):
 
         cur.execute("SELECT 1 FROM users WHERE id=%s AND is_active=TRUE", (receiver_id,))
         if not cur.fetchone():
-            return jsonify({'error': 'User not found'}), 404
+            return jsonify({'error':'User not found'}), 404
 
         cur.execute("""
             SELECT m.*, u.username as sender_name,
@@ -640,20 +601,25 @@ def get_messages(receiver_id):
             AND m.is_deleted = FALSE
             ORDER BY m.created_at DESC
             LIMIT %s OFFSET %s
-        """, (sender_id, receiver_id, receiver_id, sender_id, per_page, offset))
+        """
+
+
+           , (sender_id, receiver_id, receiver_id, sender_id, per_page, offset))
         rows = cur.fetchall()
 
-        # Mark messages as read
+
         cur.execute("""
             INSERT INTO message_reads (message_id, user_id)
             SELECT m.id, %s FROM messages m
             WHERE m.receiver_id=%s AND m.sender_id=%s AND m.is_deleted=FALSE
             ON DUPLICATE KEY UPDATE read_at=NOW()
-        """, (sender_id, sender_id, receiver_id))
+        """
+
+           , (sender_id, sender_id, receiver_id))
         db.commit()
 
         for r in rows:
-            r['timestamp'] = r['created_at'].strftime('%Y-%m-%d %H:%M:%S') if r['created_at'] else ''
+            r['timestamp'] = r['created_at'].strftime('%Y-%m-%d %H:%M:%S') if r['created_at'] else''
             r['is_read'] = bool(r['is_read'])
             r.pop('created_at', None)
 
@@ -661,7 +627,7 @@ def get_messages(receiver_id):
         return jsonify(rows)
     except Exception as e:
         app.logger.error(f"Get messages error: {e}")
-        return jsonify({'error': 'Failed to load messages'}), 500
+        return jsonify({'error':'Failed to load messages'}), 500
     finally:
         if cur:
             cur.close()
@@ -671,8 +637,8 @@ def get_messages(receiver_id):
 @app.route('/api/messages/<int:message_id>', methods=['DELETE'])
 @require_api_csrf
 def delete_message(message_id):
-    if 'user_id' not in session:
-        return jsonify({'error': 'Unauthorized'}), 401
+    if'user_id' not in session:
+        return jsonify({'error':'Unauthorized'}), 401
 
     db = None
     cur = None
@@ -682,7 +648,7 @@ def delete_message(message_id):
         cur.execute("SELECT sender_id FROM messages WHERE id=%s AND is_deleted=FALSE", (message_id,))
         msg = cur.fetchone()
         if not msg or msg['sender_id'] != session['user_id']:
-            return jsonify({'error': 'Forbidden'}), 403
+            return jsonify({'error':'Forbidden'}), 403
 
         cur.execute("UPDATE messages SET is_deleted=TRUE, deleted_at=NOW() WHERE id=%s", (message_id,))
         db.commit()
@@ -691,7 +657,7 @@ def delete_message(message_id):
         app.logger.error(f"Delete message error: {e}")
         if db:
             db.rollback()
-        return jsonify({'error': 'Failed to delete message'}), 500
+        return jsonify({'error':'Failed to delete message'}), 500
     finally:
         if cur:
             cur.close()
@@ -701,13 +667,13 @@ def delete_message(message_id):
 @app.route('/api/messages/<int:message_id>', methods=['PUT'])
 @require_api_csrf
 def edit_message(message_id):
-    if 'user_id' not in session:
-        return jsonify({'error': 'Unauthorized'}), 401
+    if'user_id' not in session:
+        return jsonify({'error':'Unauthorized'}), 401
 
     data = request.get_json() or {}
-    content = sanitize_input(data.get('content', ''), max_length=MAX_MESSAGE_LENGTH)
+    content = sanitize_input(data.get('content',''), max_length=MAX_MESSAGE_LENGTH)
     if not content:
-        return jsonify({'error': 'Content required'}), 400
+        return jsonify({'error':'Content required'}), 400
 
     db = None
     cur = None
@@ -717,38 +683,36 @@ def edit_message(message_id):
         cur.execute("SELECT sender_id FROM messages WHERE id=%s AND is_deleted=FALSE", (message_id,))
         msg = cur.fetchone()
         if not msg or msg['sender_id'] != session['user_id']:
-            return jsonify({'error': 'Forbidden'}), 403
+            return jsonify({'error':'Forbidden'}), 403
 
         cur.execute("UPDATE messages SET content=%s, edited_at=NOW() WHERE id=%s", (content, message_id))
         db.commit()
-        return jsonify({'success': True, 'content': content})
+        return jsonify({'success': True,'content': content})
     except Exception as e:
         app.logger.error(f"Edit message error: {e}")
         if db:
             db.rollback()
-        return jsonify({'error': 'Failed to edit message'}), 500
+        return jsonify({'error':'Failed to edit message'}), 500
     finally:
         if cur:
             cur.close()
         if db:
             db.close()
 
-# ============================================================
-# API: GROUP MANAGEMENT
-# ============================================================
+
 @app.route('/api/groups', methods=['POST'])
 @require_api_csrf
 def create_group():
-    if 'user_id' not in session:
-        return jsonify({'error': 'Unauthorized'}), 401
+    if'user_id' not in session:
+        return jsonify({'error':'Unauthorized'}), 401
     data = request.get_json() or {}
-    name = sanitize_input(data.get('name', ''), max_length=100)
+    name = sanitize_input(data.get('name',''), max_length=100)
     member_ids = data.get('member_ids', [])
 
     if not name:
-        return jsonify({'error': 'Group name required'}), 400
+        return jsonify({'error':'Group name required'}), 400
     if len(member_ids) < 1:
-        return jsonify({'error': 'At least one member required'}), 400
+        return jsonify({'error':'At least one member required'}), 400
 
     db = None
     cur = None
@@ -757,7 +721,7 @@ def create_group():
         cur = db.cursor()
 
         if not isinstance(member_ids, list):
-            return jsonify({'error': 'member_ids must be an array'}), 400
+            return jsonify({'error':'member_ids must be an array'}), 400
 
         clean_member_ids = set()
         try:
@@ -766,16 +730,16 @@ def create_group():
                 if member_id != session['user_id']:
                     clean_member_ids.add(member_id)
         except (TypeError, ValueError):
-            return jsonify({'error': 'Invalid member ID'}), 400
+            return jsonify({'error':'Invalid member ID'}), 400
 
         clean_member_ids = list(clean_member_ids)
 
         if clean_member_ids:
-            format_strings = ','.join(['%s'] * len(clean_member_ids))
+            format_strings =','.join(['%s'] * len(clean_member_ids))
             cur.execute(f"SELECT id FROM users WHERE id IN ({format_strings}) AND is_active=TRUE", tuple(clean_member_ids))
             valid_ids = [r[0] for r in cur.fetchall()]
             if len(valid_ids) != len(clean_member_ids):
-                return jsonify({'error': 'One or more invalid members'}), 400
+                return jsonify({'error':'One or more invalid members'}), 400
             clean_member_ids = valid_ids
 
         cur.execute("INSERT INTO chat_groups (name, created_by) VALUES (%s, %s)", (name, session['user_id']))
@@ -789,12 +753,12 @@ def create_group():
                         (group_id, uid))
 
         db.commit()
-        return jsonify({'success': True, 'group_id': group_id, 'name': name})
+        return jsonify({'success': True,'group_id': group_id,'name': name})
     except Exception as e:
         app.logger.error(f"Create group error: {e}")
         if db:
             db.rollback()
-        return jsonify({'error': 'An error occurred while creating the group'}), 500
+        return jsonify({'error':'An error occurred while creating the group'}), 500
     finally:
         if cur:
             cur.close()
@@ -803,8 +767,8 @@ def create_group():
 
 @app.route('/api/groups/<int:group_id>')
 def get_group(group_id):
-    if 'user_id' not in session:
-        return jsonify({'error': 'Unauthorized'}), 401
+    if'user_id' not in session:
+        return jsonify({'error':'Unauthorized'}), 401
 
     db = None
     cur = None
@@ -816,25 +780,27 @@ def get_group(group_id):
             FROM chat_groups g 
             JOIN users u ON g.created_by = u.id 
             WHERE g.id=%s AND g.is_deleted=FALSE
-        """, (group_id,))
+        """
+
+           , (group_id,))
         group = cur.fetchone()
         if not group:
-            return jsonify({'error': 'Not found'}), 404
+            return jsonify({'error':'Not found'}), 404
 
         cur.execute("SELECT 1 FROM group_members WHERE group_id=%s AND user_id=%s", (group_id, session['user_id']))
         if not cur.fetchone():
-            return jsonify({'error': 'Forbidden'}), 403
+            return jsonify({'error':'Forbidden'}), 403
 
         return jsonify({
-            'id': group['id'],
-            'name': group['name'],
-            'description': group['description'],
-            'creator_name': group['creator_name'],
-            'created_at': group['created_at'].isoformat() if group['created_at'] else None
+'id': group['id'],
+'name': group['name'],
+'description': group['description'],
+'creator_name': group['creator_name'],
+'created_at': group['created_at'].isoformat() if group['created_at'] else None
         })
     except Exception as e:
         app.logger.error(f"Get group error: {e}")
-        return jsonify({'error': 'Failed to load group'}), 500
+        return jsonify({'error':'Failed to load group'}), 500
     finally:
         if cur:
             cur.close()
@@ -843,8 +809,8 @@ def get_group(group_id):
 
 @app.route('/api/groups/<int:group_id>/members')
 def get_group_members(group_id):
-    if 'user_id' not in session:
-        return jsonify({'error': 'Unauthorized'}), 401
+    if'user_id' not in session:
+        return jsonify({'error':'Unauthorized'}), 401
 
     db = None
     cur = None
@@ -853,7 +819,7 @@ def get_group_members(group_id):
         cur = db.cursor(dictionary=True)
         cur.execute("SELECT 1 FROM group_members WHERE group_id=%s AND user_id=%s", (group_id, session['user_id']))
         if not cur.fetchone():
-            return jsonify({'error': 'Forbidden'}), 403
+            return jsonify({'error':'Forbidden'}), 403
 
         cur.execute("""
             SELECT u.id, u.username, u.status, gm.role, gm.joined_at
@@ -861,12 +827,13 @@ def get_group_members(group_id):
             JOIN users u ON gm.user_id = u.id
             WHERE gm.group_id = %s AND u.is_active = TRUE
             ORDER BY gm.role='owner' DESC, u.username ASC
-        """, (group_id,))
+        """
+           , (group_id,))
         members = cur.fetchall()
         return jsonify(members)
     except Exception as e:
         app.logger.error(f"Get group members error: {e}")
-        return jsonify({'error': 'Failed to load members'}), 500
+        return jsonify({'error':'Failed to load members'}), 500
     finally:
         if cur:
             cur.close()
@@ -875,8 +842,8 @@ def get_group_members(group_id):
 
 @app.route('/api/groups/<int:group_id>/messages')
 def get_group_messages(group_id):
-    if 'user_id' not in session:
-        return jsonify({'error': 'Unauthorized'}), 401
+    if'user_id' not in session:
+        return jsonify({'error':'Unauthorized'}), 401
 
     try:
         page = max(1, int(request.args.get('page', 1)))
@@ -894,7 +861,7 @@ def get_group_messages(group_id):
         cur = db.cursor(dictionary=True)
         cur.execute("SELECT 1 FROM group_members WHERE group_id=%s AND user_id=%s", (group_id, session['user_id']))
         if not cur.fetchone():
-            return jsonify({'error': 'Forbidden'}), 403
+            return jsonify({'error':'Forbidden'}), 403
 
         cur.execute("""
             SELECT gm.*, u.username as sender_name
@@ -903,7 +870,9 @@ def get_group_messages(group_id):
             WHERE gm.group_id = %s AND gm.is_deleted = FALSE
             ORDER BY gm.created_at DESC
             LIMIT %s OFFSET %s
-        """, (group_id, per_page, offset))
+        """
+
+           , (group_id, per_page, offset))
         rows = cur.fetchall()
 
         if rows:
@@ -912,18 +881,20 @@ def get_group_messages(group_id):
                 INSERT INTO group_message_reads (group_id, user_id, last_read_message_id, read_at)
                 VALUES (%s, %s, %s, NOW())
                 ON DUPLICATE KEY UPDATE last_read_message_id=%s, read_at=NOW()
-            """, (group_id, session['user_id'], last_msg_id, last_msg_id))
+            """
+
+               , (group_id, session['user_id'], last_msg_id, last_msg_id))
             db.commit()
 
         for r in rows:
-            r['timestamp'] = r['created_at'].strftime('%Y-%m-%d %H:%M:%S') if r['created_at'] else ''
+            r['timestamp'] = r['created_at'].strftime('%Y-%m-%d %H:%M:%S') if r['created_at'] else''
             r.pop('created_at', None)
 
         rows.reverse()
         return jsonify(rows)
     except Exception as e:
         app.logger.error(f"Get group messages error: {e}")
-        return jsonify({'error': 'Failed to load messages'}), 500
+        return jsonify({'error':'Failed to load messages'}), 500
     finally:
         if cur:
             cur.close()
@@ -933,12 +904,12 @@ def get_group_messages(group_id):
 @app.route('/api/groups/<int:group_id>/members', methods=['POST'])
 @require_api_csrf
 def add_group_member(group_id):
-    if 'user_id' not in session:
-        return jsonify({'error': 'Unauthorized'}), 401
+    if'user_id' not in session:
+        return jsonify({'error':'Unauthorized'}), 401
     data = request.get_json() or {}
     user_id = data.get('user_id')
     if not user_id:
-        return jsonify({'error': 'User ID required'}), 400
+        return jsonify({'error':'User ID required'}), 400
 
     db = None
     cur = None
@@ -951,13 +922,13 @@ def add_group_member(group_id):
         membership = cur.fetchone()
 
         if not group or not membership:
-            return jsonify({'error': 'Forbidden'}), 403
-        if group['created_by'] != session['user_id'] and membership['role'] not in ('admin', 'owner'):
-            return jsonify({'error': 'Forbidden'}), 403
+            return jsonify({'error':'Forbidden'}), 403
+        if group['created_by'] != session['user_id'] and membership['role'] not in ('admin','owner'):
+            return jsonify({'error':'Forbidden'}), 403
 
         cur.execute("SELECT 1 FROM users WHERE id=%s AND is_active=TRUE", (user_id,))
         if not cur.fetchone():
-            return jsonify({'error': 'User not found'}), 404
+            return jsonify({'error':'User not found'}), 404
 
         cur.execute("INSERT INTO group_members (group_id, user_id, role) VALUES (%s, %s, 'member')", (group_id, user_id))
         db.commit()
@@ -965,14 +936,14 @@ def add_group_member(group_id):
     except MySQLError as e:
         if db:
             db.rollback()
-        if 'duplicate' in str(e).lower():
-            return jsonify({'error': 'User is already a member'}), 409
-        return jsonify({'error': 'An error occurred while adding the member'}), 500
+        if'duplicate' in str(e).lower():
+            return jsonify({'error':'User is already a member'}), 409
+        return jsonify({'error':'An error occurred while adding the member'}), 500
     except Exception as e:
         app.logger.error(f"Add member error: {e}")
         if db:
             db.rollback()
-        return jsonify({'error': 'An error occurred while adding the member'}), 500
+        return jsonify({'error':'An error occurred while adding the member'}), 500
     finally:
         if cur:
             cur.close()
@@ -982,8 +953,8 @@ def add_group_member(group_id):
 @app.route('/api/groups/<int:group_id>/members/<int:user_id>', methods=['DELETE'])
 @require_api_csrf
 def remove_group_member(group_id, user_id):
-    if 'user_id' not in session:
-        return jsonify({'error': 'Unauthorized'}), 401
+    if'user_id' not in session:
+        return jsonify({'error':'Unauthorized'}), 401
 
     db = None
     cur = None
@@ -996,17 +967,17 @@ def remove_group_member(group_id, user_id):
         my_membership = cur.fetchone()
 
         if not group or not my_membership:
-            return jsonify({'error': 'Forbidden'}), 403
+            return jsonify({'error':'Forbidden'}), 403
 
         is_owner = group['created_by'] == session['user_id']
-        is_admin = my_membership['role'] == 'admin'
+        is_admin = my_membership['role'] =='admin'
         is_self = user_id == session['user_id']
 
         if not is_self and not is_owner and not is_admin:
-            return jsonify({'error': 'Forbidden'}), 403
+            return jsonify({'error':'Forbidden'}), 403
 
         if user_id == group['created_by'] and not is_self:
-            return jsonify({'error': 'Cannot remove group owner'}), 403
+            return jsonify({'error':'Cannot remove group owner'}), 403
 
         cur.execute("DELETE FROM group_members WHERE group_id=%s AND user_id=%s", (group_id, user_id))
 
@@ -1023,7 +994,7 @@ def remove_group_member(group_id, user_id):
         app.logger.error(f"Remove member error: {e}")
         if db:
             db.rollback()
-        return jsonify({'error': 'Failed to remove member'}), 500
+        return jsonify({'error':'Failed to remove member'}), 500
     finally:
         if cur:
             cur.close()
@@ -1033,8 +1004,8 @@ def remove_group_member(group_id, user_id):
 @app.route('/api/groups/<int:group_id>', methods=['DELETE'])
 @require_api_csrf
 def delete_group(group_id):
-    if 'user_id' not in session:
-        return jsonify({'error': 'Unauthorized'}), 401
+    if'user_id' not in session:
+        return jsonify({'error':'Unauthorized'}), 401
 
     db = None
     cur = None
@@ -1044,10 +1015,10 @@ def delete_group(group_id):
         cur.execute("SELECT created_by FROM chat_groups WHERE id=%s AND is_deleted=FALSE", (group_id,))
         group = cur.fetchone()
         if not group:
-            return jsonify({'error': 'Not found'}), 404
+            return jsonify({'error':'Not found'}), 404
 
         if group['created_by'] != session['user_id']:
-            return jsonify({'error': 'Only the group owner can delete this group'}), 403
+            return jsonify({'error':'Only the group owner can delete this group'}), 403
 
         cur.execute("UPDATE chat_groups SET is_deleted=TRUE, deleted_at=NOW() WHERE id=%s", (group_id,))
         cur.execute("UPDATE group_messages SET is_deleted=TRUE WHERE group_id=%s", (group_id,))
@@ -1060,7 +1031,7 @@ def delete_group(group_id):
         app.logger.error(f"Delete group error: {e}")
         if db:
             db.rollback()
-        return jsonify({'error': 'Failed to delete group'}), 500
+        return jsonify({'error':'Failed to delete group'}), 500
     finally:
         if cur:
             cur.close()
@@ -1070,8 +1041,8 @@ def delete_group(group_id):
 @app.route('/api/groups/<int:group_id>/messages/<int:message_id>', methods=['DELETE'])
 @require_api_csrf
 def delete_group_message(group_id, message_id):
-    if 'user_id' not in session:
-        return jsonify({'error': 'Unauthorized'}), 401
+    if'user_id' not in session:
+        return jsonify({'error':'Unauthorized'}), 401
 
     db = None
     cur = None
@@ -1081,7 +1052,7 @@ def delete_group_message(group_id, message_id):
         cur.execute("SELECT sender_id FROM group_messages WHERE id=%s AND group_id=%s AND is_deleted=FALSE", (message_id, group_id))
         msg = cur.fetchone()
         if not msg or msg['sender_id'] != session['user_id']:
-            return jsonify({'error': 'Forbidden'}), 403
+            return jsonify({'error':'Forbidden'}), 403
 
         cur.execute("UPDATE group_messages SET is_deleted=TRUE, deleted_at=NOW() WHERE id=%s", (message_id,))
         db.commit()
@@ -1090,16 +1061,16 @@ def delete_group_message(group_id, message_id):
         app.logger.error(f"Delete group message error: {e}")
         if db:
             db.rollback()
-        return jsonify({'error': 'Failed to delete message'}), 500
+        return jsonify({'error':'Failed to delete message'}), 500
     finally:
         if cur:
             cur.close()
         if db:
             db.close()
 
-# ============================================================
-# SOCKET.IO EVENTS (all wrapped in try-except)
-# ============================================================
+
+
+
 @socketio.on('connect')
 def handle_connect():
     try:
@@ -1112,9 +1083,9 @@ def handle_connect():
             current_online_users = list(online_users.keys())
 
         join_room(username)
-        emit('presence', {'username': username, 'status': 'online'}, broadcast=True)
+        emit('presence', {'username': username,'status':'online'}, broadcast=True)
         emit('presence_sync', {'online': current_online_users})
-        update_user_status(username, 'online')
+        update_user_status(username,'online')
     except Exception as e:
         app.logger.error(f"Socket connect error: {e}")
 
@@ -1132,8 +1103,8 @@ def handle_disconnect():
             online_users.pop(username, None)
             prev_partner = active_chats.pop(username, None)
 
-        socketio.emit('presence', {'username': username, 'status': 'offline'})
-        update_user_status(username, 'offline')
+        socketio.emit('presence', {'username': username,'status':'offline'})
+        update_user_status(username,'offline')
 
         if prev_partner:
             broadcast_active_status(username, prev_partner)
@@ -1150,7 +1121,7 @@ def handle_open_chat(data):
             return
 
         data = data or {}
-        new_partner = sanitize_input(data.get('with', ''), max_length=50)
+        new_partner = sanitize_input(data.get('with',''), max_length=50)
         if not new_partner or new_partner == username:
             return
 
@@ -1187,54 +1158,54 @@ def handle_send_message(data):
         sender_id = session.get('user_id')
         sender_name = session.get('username')
         if not sender_id or not sender_name:
-            emit('message_error', {'error': 'You are not logged in.'})
+            emit('message_error', {'error':'You are not logged in.'})
             return
 
         data = data or {}
-        receiver_name = sanitize_input(data.get('receiver_name', ''), max_length=50)
-        content = sanitize_input(data.get('content', ''), max_length=MAX_MESSAGE_LENGTH)
+        receiver_name = sanitize_input(data.get('receiver_name',''), max_length=50)
+        content = sanitize_input(data.get('content',''), max_length=MAX_MESSAGE_LENGTH)
 
         try:
             receiver_id = int(data.get('receiver_id'))
         except (TypeError, ValueError):
-            emit('message_error', {'error': 'Invalid receiver.'})
+            emit('message_error', {'error':'Invalid receiver.'})
             return
 
         if not receiver_name or not content:
-            emit('message_error', {'error': 'Receiver and message are required.'})
+            emit('message_error', {'error':'Receiver and message are required.'})
             return
         if receiver_id == sender_id:
-            emit('message_error', {'error': 'You cannot message yourself.'})
+            emit('message_error', {'error':'You cannot message yourself.'})
             return
 
         db = get_db()
         cur = db.cursor(dictionary=True)
         cur.execute(
-            "SELECT id, username FROM users WHERE id=%s AND username=%s AND is_active=TRUE",
+"SELECT id, username FROM users WHERE id=%s AND username=%s AND is_active=TRUE",
             (receiver_id, receiver_name)
         )
         receiver = cur.fetchone()
         if not receiver:
-            emit('message_error', {'error': 'Receiver not found.'})
+            emit('message_error', {'error':'Receiver not found.'})
             return
 
         cur.execute(
-            "INSERT INTO messages (sender_id, receiver_id, content) VALUES (%s, %s, %s)",
+"INSERT INTO messages (sender_id, receiver_id, content) VALUES (%s, %s, %s)",
             (sender_id, receiver_id, content)
         )
         db.commit()
         message_id = cur.lastrowid
 
         payload = {
-            'id': message_id,
-            'sender_id': sender_id,
-            'sender_name': sender_name,
-            'receiver_id': receiver_id,
-            'receiver_name': receiver_name,
-            'content': content,
-            'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-            'type': 'direct',
-            'is_read': False
+'id': message_id,
+'sender_id': sender_id,
+'sender_name': sender_name,
+'receiver_id': receiver_id,
+'receiver_name': receiver_name,
+'content': content,
+'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+'type':'direct',
+'is_read': False
         }
 
         socketio.emit('receive_message', payload, room=receiver_name)
@@ -1243,12 +1214,12 @@ def handle_send_message(data):
         if db:
             db.rollback()
         app.logger.error(f"Send message database error: {e}")
-        emit('message_error', {'error': 'Database error while sending message.'})
+        emit('message_error', {'error':'Database error while sending message.'})
     except Exception as e:
         if db:
             db.rollback()
         app.logger.error(f"Send message error: {e}")
-        emit('message_error', {'error': 'Message could not be sent.'})
+        emit('message_error', {'error':'Message could not be sent.'})
     finally:
         if cur:
             cur.close()
@@ -1284,7 +1255,7 @@ def handle_join_group_room(data):
 
         room_name = f"group_{group_id}"
         join_room(room_name)
-        emit('joined_group', {'group_id': group_id, 'room': room_name})
+        emit('joined_group', {'group_id': group_id,'room': room_name})
     except Exception as e:
         app.logger.error(f"Join group room error: {e}")
     finally:
@@ -1301,7 +1272,7 @@ def handle_leave_group_room(data):
             return
         room_name = f"group_{group_id}"
         leave_room(room_name)
-        emit('left_group', {'group_id': group_id, 'room': room_name})
+        emit('left_group', {'group_id': group_id,'room': room_name})
     except Exception as e:
         app.logger.error(f"Leave group room error: {e}")
 
@@ -1313,55 +1284,55 @@ def handle_send_group_message(data):
         sender_id = session.get('user_id')
         sender_name = session.get('username')
         if not sender_id or not sender_name:
-            emit('message_error', {'error': 'You are not logged in.'})
+            emit('message_error', {'error':'You are not logged in.'})
             return
 
         data = data or {}
         try:
             group_id = int(data.get('group_id'))
         except (TypeError, ValueError):
-            emit('message_error', {'error': 'Invalid group.'})
+            emit('message_error', {'error':'Invalid group.'})
             return
 
-        content = sanitize_input(data.get('content', ''), max_length=MAX_MESSAGE_LENGTH)
+        content = sanitize_input(data.get('content',''), max_length=MAX_MESSAGE_LENGTH)
         if not content:
-            emit('message_error', {'error': 'Message cannot be empty.'})
+            emit('message_error', {'error':'Message cannot be empty.'})
             return
 
         db = get_db()
         cur = db.cursor()
         cur.execute("SELECT 1 FROM group_members WHERE group_id=%s AND user_id=%s", (group_id, sender_id))
         if not cur.fetchone():
-            emit('message_error', {'error': 'You are not a member of this group.'})
+            emit('message_error', {'error':'You are not a member of this group.'})
             return
 
         cur.execute(
-            "INSERT INTO group_messages (group_id, sender_id, content) VALUES (%s, %s, %s)",
+"INSERT INTO group_messages (group_id, sender_id, content) VALUES (%s, %s, %s)",
             (group_id, sender_id, content)
         )
         db.commit()
         message_id = cur.lastrowid
 
         payload = {
-            'id': message_id,
-            'group_id': group_id,
-            'sender_id': sender_id,
-            'sender_name': sender_name,
-            'content': content,
-            'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-            'type': 'group'
+'id': message_id,
+'group_id': group_id,
+'sender_id': sender_id,
+'sender_name': sender_name,
+'content': content,
+'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+'type':'group'
         }
         socketio.emit('receive_group_message', payload, room=f"group_{group_id}")
     except MySQLError as e:
         if db:
             db.rollback()
         app.logger.error(f"Group message database error: {e}")
-        emit('message_error', {'error': 'Database error while sending message.'})
+        emit('message_error', {'error':'Database error while sending message.'})
     except Exception as e:
         if db:
             db.rollback()
         app.logger.error(f"Send group message error: {e}")
-        emit('message_error', {'error': 'Group message could not be sent.'})
+        emit('message_error', {'error':'Group message could not be sent.'})
     finally:
         if cur:
             cur.close()
@@ -1387,8 +1358,8 @@ def handle_group_typing(data):
 
         room_name = f"group_{group_id}"
         emit('group_typing', {
-            'sender_name': username,
-            'group_id': group_id
+'sender_name': username,
+'group_id': group_id
         }, room=room_name, include_self=False)
     except Exception as e:
         app.logger.error(f"Group typing error: {e}")
@@ -1402,14 +1373,14 @@ def handle_group_typing(data):
 def default_error_handler(e):
     app.logger.error(f"SocketIO error: {e}")
 
-# ============================================================
-# ERROR HANDLERS
-# ============================================================
+
+
+
 @app.errorhandler(404)
 def not_found(e):
     if request.is_json or request.path.startswith('/api/'):
-        return jsonify({'error': 'Not found'}), 404
-    if 'username' in session:
+        return jsonify({'error':'Not found'}), 404
+    if'username' in session:
         return redirect(url_for('chat'))
     return redirect(url_for('login'))
 
@@ -1417,13 +1388,13 @@ def not_found(e):
 def server_error(e):
     app.logger.error(f"Server error: {e}")
     if request.is_json:
-        return jsonify({'error': 'Internal server error'}), 500
-    return "Internal server error", 500
+        return jsonify({'error':'Internal server error'}), 500
+    return"Internal server error", 500
 
-if __name__ == '__main__':
+if __name__ =='__main__':
     socketio.run(
         app,
-        debug=os.getenv('FLASK_DEBUG', 'false').lower() == 'true',
+        debug=os.getenv('FLASK_DEBUG','false').lower() =='true',
         host='0.0.0.0',
         port=int(os.getenv('PORT', 5000))
     )
